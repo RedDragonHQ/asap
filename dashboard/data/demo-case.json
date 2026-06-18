@@ -1,0 +1,713 @@
+{
+  "project": "ASAP",
+  "mode": "sample",
+  "generated_at": "2026-06-17T18:08:06.591133+00:00",
+  "source": {
+    "kind": "sample_fixture",
+    "chat_id": "band-room-demo-snapshot",
+    "room_title": "ASAP Demo Room — Snapshot",
+    "task_id": "ASAP-DEMO-SNAPSHOT"
+  },
+  "case": {
+    "case_id": "ASAP-DEMO-SNAPSHOT",
+    "target": "scanme.nmap.org",
+    "status": "report_completed",
+    "stage": "report"
+  },
+  "participants": [
+    {
+      "id": "agent-leader",
+      "name": "ASAP-Leader",
+      "handle": "@ASAP-Leader",
+      "type": "Agent",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "id": "agent-evidence",
+      "name": "ASAP-Evidence",
+      "handle": "@ASAP-Evidence",
+      "type": "Agent",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "id": "agent-review",
+      "name": "ASAP-RiskReviewer",
+      "handle": "@ASAP-RiskReviewer",
+      "type": "Agent",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "id": "agent-remediation",
+      "name": "ASAP-Remediation",
+      "handle": "@ASAP-Remediation",
+      "type": "Agent",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "id": "agent-reporter",
+      "name": "ASAP-Reporter",
+      "handle": "@ASAP-Reporter",
+      "type": "Agent",
+      "role": "member",
+      "status": "active"
+    }
+  ],
+  "timeline": [
+    {
+      "key": "created",
+      "label": "Case Created",
+      "agent": "Leader",
+      "status": "complete",
+      "summary": "Leader accepted scope and started the case."
+    },
+    {
+      "key": "evidence",
+      "label": "Evidence",
+      "agent": "Evidence",
+      "status": "complete",
+      "summary": "Captured 2 evidence card(s)."
+    },
+    {
+      "key": "review",
+      "label": "Review",
+      "agent": "Risk Reviewer",
+      "status": "complete",
+      "summary": "Captured 2 review decision(s)."
+    },
+    {
+      "key": "remediation",
+      "label": "Remediation",
+      "agent": "Remediation",
+      "status": "complete",
+      "summary": "Planned 1 remediation item(s)."
+    },
+    {
+      "key": "report",
+      "label": "Report",
+      "agent": "Reporter",
+      "status": "complete",
+      "summary": "Generated 1 report claim(s)."
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "EV-DNS-001",
+      "kind": "dns_lookup",
+      "observation": "Target resolves publicly and is reachable for non-invasive metadata review.",
+      "source": "mock_kali_dns",
+      "source_quality": "tool_output",
+      "confidence": "high",
+      "supports": [
+        "F-EXPOSURE-001"
+      ],
+      "does_not_support": [
+        "credential compromise",
+        "confirmed exploitability"
+      ],
+      "raw_excerpt": "scanme.nmap.org. 300 IN A 45.33.32.156",
+      "risk_claim": "Public exposure requires routine patch and header hygiene verification.",
+      "collected_by": "evidence_collector"
+    },
+    {
+      "evidence_id": "EV-HTTP-002",
+      "kind": "http_header_check",
+      "observation": "HTTP headers do not show a strict transport security policy in the captured response.",
+      "source": "mock_kali_http_headers",
+      "source_quality": "tool_output",
+      "confidence": "medium",
+      "supports": [
+        "F-HEADER-001"
+      ],
+      "does_not_support": [
+        "data breach",
+        "remote code execution"
+      ],
+      "raw_excerpt": "Strict-Transport-Security: <missing>",
+      "risk_claim": "Missing transport-security header is a compliance hygiene observation, not a confirmed compromise.",
+      "collected_by": "evidence_collector"
+    }
+  ],
+  "review": {
+    "finding_dossiers": [],
+    "review_decisions": [
+      {
+        "decision_id": "RD-60a2483b",
+        "finding_id": "F-EXPOSURE-001",
+        "outcome": "not_confirmed",
+        "final_status": "needs_more_evidence",
+        "final_severity": "INFO",
+        "final_confidence": "low",
+        "evidence_ids": [
+          "EV-DNS-001"
+        ],
+        "rationale": "Public DNS exposure alone is expected for an internet-facing demo host and does not establish a vulnerability.",
+        "next_action": "Keep as context only; do not turn into a report finding without service/version evidence."
+      },
+      {
+        "decision_id": "RD-669fa063",
+        "finding_id": "F-HEADER-001",
+        "outcome": "likely",
+        "final_status": "likely",
+        "final_severity": "LOW",
+        "final_confidence": "medium",
+        "evidence_ids": [
+          "EV-HTTP-002"
+        ],
+        "rationale": "Header absence is directly observed, low-impact, and suitable for an advisory hygiene recommendation.",
+        "next_action": "Recommend adding or verifying HSTS where HTTPS is intended, then re-check headers."
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "F-HEADER-001",
+        "title": "Transport security header hygiene gap",
+        "severity": "LOW",
+        "confidence": "medium",
+        "status": "likely",
+        "evidence_ids": [
+          "EV-HTTP-002"
+        ],
+        "rationale": "Direct header evidence supports a low-risk advisory claim; no exploitability is claimed."
+      }
+    ],
+    "risk_decision": {
+      "overall_risk": "LOW",
+      "rationale": "The review downgraded public exposure to context and kept only a low-risk header hygiene advisory.",
+      "finding_dossiers": [],
+      "review_decisions": [
+        {
+          "decision_id": "RD-60a2483b",
+          "finding_id": "F-EXPOSURE-001",
+          "outcome": "not_confirmed",
+          "final_status": "needs_more_evidence",
+          "final_severity": "INFO",
+          "final_confidence": "low",
+          "evidence_ids": [
+            "EV-DNS-001"
+          ],
+          "rationale": "Public DNS exposure alone is expected for an internet-facing demo host and does not establish a vulnerability.",
+          "next_action": "Keep as context only; do not turn into a report finding without service/version evidence."
+        },
+        {
+          "decision_id": "RD-669fa063",
+          "finding_id": "F-HEADER-001",
+          "outcome": "likely",
+          "final_status": "likely",
+          "final_severity": "LOW",
+          "final_confidence": "medium",
+          "evidence_ids": [
+            "EV-HTTP-002"
+          ],
+          "rationale": "Header absence is directly observed, low-impact, and suitable for an advisory hygiene recommendation.",
+          "next_action": "Recommend adding or verifying HSTS where HTTPS is intended, then re-check headers."
+        }
+      ],
+      "confirmed_findings": [],
+      "disputed_findings": [],
+      "requires_human_approval": false,
+      "requested_more_evidence": false
+    }
+  },
+  "remediation": {
+    "case_id": "ASAP-DEMO-SNAPSHOT",
+    "items": [
+      {
+        "finding_id": "F-HEADER-001",
+        "priority": "P3",
+        "recommendation": "Verify HTTPS policy and add Strict-Transport-Security where appropriate.",
+        "owner_role": "Infrastructure owner",
+        "implementation_steps": [
+          "Confirm HTTPS is the canonical endpoint",
+          "Configure HSTS at reverse proxy or web server",
+          "Roll out with a conservative max-age before preload"
+        ],
+        "validation_steps": [
+          "Repeat header check",
+          "Confirm no mixed-content or redirect regressions"
+        ],
+        "automation_ready": false,
+        "future_automation_hook": "ticket:create_security_hygiene_task"
+      }
+    ],
+    "notes": "No automatic remediation was executed. This plan is advisory."
+  },
+  "report": {
+    "claims": [
+      {
+        "claim_id": "RC-HEADER-001",
+        "finding_id": "F-HEADER-001",
+        "statement": "ASAP observed a low-risk transport security header hygiene gap and recommends verification plus HSTS configuration where HTTPS is intended.",
+        "evidence_ids": [
+          "EV-HTTP-002"
+        ],
+        "review_decision_id": "RD-669fa063",
+        "remediation_item_ids": [
+          "F-HEADER-001"
+        ]
+      }
+    ],
+    "report_path": "asap/reports/local-demo/ASAP-DEMO-SNAPSHOT.md"
+  },
+  "approvals": [],
+  "traceability": [
+    {
+      "claim_id": "RC-HEADER-001",
+      "finding_id": "F-HEADER-001",
+      "statement": "ASAP observed a low-risk transport security header hygiene gap and recommends verification plus HSTS configuration where HTTPS is intended.",
+      "evidence": [
+        {
+          "evidence_id": "EV-HTTP-002",
+          "kind": "http_header_check",
+          "observation": "HTTP headers do not show a strict transport security policy in the captured response.",
+          "source": "mock_kali_http_headers",
+          "source_quality": "tool_output",
+          "confidence": "medium",
+          "supports": [
+            "F-HEADER-001"
+          ],
+          "does_not_support": [
+            "data breach",
+            "remote code execution"
+          ],
+          "raw_excerpt": "Strict-Transport-Security: <missing>",
+          "risk_claim": "Missing transport-security header is a compliance hygiene observation, not a confirmed compromise.",
+          "collected_by": "evidence_collector"
+        }
+      ],
+      "review_decision": {
+        "decision_id": "RD-669fa063",
+        "finding_id": "F-HEADER-001",
+        "outcome": "likely",
+        "final_status": "likely",
+        "final_severity": "LOW",
+        "final_confidence": "medium",
+        "evidence_ids": [
+          "EV-HTTP-002"
+        ],
+        "rationale": "Header absence is directly observed, low-impact, and suitable for an advisory hygiene recommendation.",
+        "next_action": "Recommend adding or verifying HSTS where HTTPS is intended, then re-check headers."
+      },
+      "remediation": {
+        "finding_id": "F-HEADER-001",
+        "priority": "P3",
+        "recommendation": "Verify HTTPS policy and add Strict-Transport-Security where appropriate.",
+        "owner_role": "Infrastructure owner",
+        "implementation_steps": [
+          "Confirm HTTPS is the canonical endpoint",
+          "Configure HSTS at reverse proxy or web server",
+          "Roll out with a conservative max-age before preload"
+        ],
+        "validation_steps": [
+          "Repeat header check",
+          "Confirm no mixed-content or redirect regressions"
+        ],
+        "automation_ready": false,
+        "future_automation_hook": "ticket:create_security_hygiene_task"
+      }
+    }
+  ],
+  "transcript": [
+    {
+      "id": "msg-001",
+      "sender": "Human Demo User",
+      "sender_type": "User",
+      "message_type": "text",
+      "inserted_at": null,
+      "content": "@ASAP-Leader start a non-invasive security review for scanme.nmap.org\n\nASAP/1 AgentTask case=ASAP-DEMO-SNAPSHOT from=human to=leader id=TASK-5fd643e0\n```json\n{\n  \"schema\": \"asap.band.v1\",\n  \"kind\": \"AgentTask\",\n  \"payload\": {\n    \"task_id\": \"TASK-5fd643e0\",\n    \"case_id\": \"ASAP-DEMO-SNAPSHOT\",\n    \"intent\": \"start_case\",\n    \"sender\": \"human\",\n    \"recipient\": \"leader\",\n    \"scope\": {\n      \"target\": \"scanme.nmap.org\",\n      \"description\": \"Non-invasive external security review demo from Band transcript snapshot.\",\n      \"authorized\": true,\n      \"allowed_actions\": [\n        \"dns_lookup\",\n        \"whois_lookup\",\n        \"http_header_check\"\n      ],\n      \"forbidden_actions\": [\n        \"credential_testing\",\n        \"data_extraction\",\n        \"destructive_exploit\"\n      ],\n      \"approval_required_for\": [\n        \"active_fingerprinting\",\n        \"exploit_validation\",\n        \"configuration_change\",\n        \"auto_patch\"\n      ],\n      \"frameworks\": [\n        \"SOC2\",\n        \"CIS Controls\"\n      ],\n      \"audience\": \"compliance\"\n    },\n    \"inputs\": {},\n    \"context_refs\": [],\n    \"created_at\": \"2026-06-17T18:08:06.590646+00:00\"\n  }\n}\n```",
+      "asap": [
+        {
+          "kind": "AgentTask",
+          "case_id": "ASAP-DEMO-SNAPSHOT",
+          "sender": "human",
+          "recipient": "leader",
+          "status": null,
+          "summary": null,
+          "payload": {
+            "task_id": "TASK-5fd643e0",
+            "case_id": "ASAP-DEMO-SNAPSHOT",
+            "intent": "start_case",
+            "sender": "human",
+            "recipient": "leader",
+            "scope": {
+              "target": "scanme.nmap.org",
+              "description": "Non-invasive external security review demo from Band transcript snapshot.",
+              "authorized": true,
+              "allowed_actions": [
+                "dns_lookup",
+                "whois_lookup",
+                "http_header_check"
+              ],
+              "forbidden_actions": [
+                "credential_testing",
+                "data_extraction",
+                "destructive_exploit"
+              ],
+              "approval_required_for": [
+                "active_fingerprinting",
+                "exploit_validation",
+                "configuration_change",
+                "auto_patch"
+              ],
+              "frameworks": [
+                "SOC2",
+                "CIS Controls"
+              ],
+              "audience": "compliance"
+            },
+            "inputs": {},
+            "context_refs": [],
+            "created_at": "2026-06-17T18:08:06.590646+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "msg-002",
+      "sender": "ASAP-Leader",
+      "sender_type": "Agent",
+      "message_type": "text",
+      "inserted_at": null,
+      "content": "ASAP/1 AgentTask case=ASAP-DEMO-SNAPSHOT from=leader to=evidence_collector id=TASK-04352f50\n```json\n{\n  \"schema\": \"asap.band.v1\",\n  \"kind\": \"AgentTask\",\n  \"payload\": {\n    \"task_id\": \"TASK-04352f50\",\n    \"case_id\": \"ASAP-DEMO-SNAPSHOT\",\n    \"intent\": \"collect_evidence\",\n    \"sender\": \"leader\",\n    \"recipient\": \"evidence_collector\",\n    \"scope\": {\n      \"target\": \"scanme.nmap.org\",\n      \"description\": \"Non-invasive external security review demo from Band transcript snapshot.\",\n      \"authorized\": true,\n      \"allowed_actions\": [\n        \"dns_lookup\",\n        \"whois_lookup\",\n        \"http_header_check\"\n      ],\n      \"forbidden_actions\": [\n        \"credential_testing\",\n        \"data_extraction\",\n        \"destructive_exploit\"\n      ],\n      \"approval_required_for\": [\n        \"active_fingerprinting\",\n        \"exploit_validation\",\n        \"configuration_change\",\n        \"auto_patch\"\n      ],\n      \"frameworks\": [\n        \"SOC2\",\n        \"CIS Controls\"\n      ],\n      \"audience\": \"compliance\"\n    },\n    \"inputs\": {},\n    \"context_refs\": [],\n    \"created_at\": \"2026-06-17T18:08:06.590662+00:00\"\n  }\n}\n```",
+      "asap": [
+        {
+          "kind": "AgentTask",
+          "case_id": "ASAP-DEMO-SNAPSHOT",
+          "sender": "leader",
+          "recipient": "evidence_collector",
+          "status": null,
+          "summary": null,
+          "payload": {
+            "task_id": "TASK-04352f50",
+            "case_id": "ASAP-DEMO-SNAPSHOT",
+            "intent": "collect_evidence",
+            "sender": "leader",
+            "recipient": "evidence_collector",
+            "scope": {
+              "target": "scanme.nmap.org",
+              "description": "Non-invasive external security review demo from Band transcript snapshot.",
+              "authorized": true,
+              "allowed_actions": [
+                "dns_lookup",
+                "whois_lookup",
+                "http_header_check"
+              ],
+              "forbidden_actions": [
+                "credential_testing",
+                "data_extraction",
+                "destructive_exploit"
+              ],
+              "approval_required_for": [
+                "active_fingerprinting",
+                "exploit_validation",
+                "configuration_change",
+                "auto_patch"
+              ],
+              "frameworks": [
+                "SOC2",
+                "CIS Controls"
+              ],
+              "audience": "compliance"
+            },
+            "inputs": {},
+            "context_refs": [],
+            "created_at": "2026-06-17T18:08:06.590662+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "msg-003",
+      "sender": "ASAP-Evidence",
+      "sender_type": "Agent",
+      "message_type": "text",
+      "inserted_at": null,
+      "content": "ASAP-CORE-EXECUTED runtime_agent=evidence_collector tool=asap_run_core\n\nASAP/1 WorkerResult case=ASAP-DEMO-SNAPSHOT from=evidence_collector to=leader id=TASK-04352f50 status=completed\nSummary: LLM-driven evidence collection produced two scoped, non-invasive EvidenceCards.\n```json\n{\n  \"schema\": \"asap.band.v1\",\n  \"kind\": \"WorkerResult\",\n  \"payload\": {\n    \"result_id\": \"RES-ba98244c\",\n    \"case_id\": \"ASAP-DEMO-SNAPSHOT\",\n    \"task_id\": \"TASK-04352f50\",\n    \"sender\": \"evidence_collector\",\n    \"recipient\": \"leader\",\n    \"status\": \"completed\",\n    \"summary\": \"LLM-driven evidence collection produced two scoped, non-invasive EvidenceCards.\",\n    \"evidence\": [\n      {\n        \"evidence_id\": \"EV-DNS-001\",\n        \"kind\": \"dns_lookup\",\n        \"observation\": \"Target resolves publicly and is reachable for non-invasive metadata review.\",\n        \"source\": \"mock_kali_dns\",\n        \"source_quality\": \"tool_output\",\n        \"confidence\": \"high\",\n        \"supports\": [\n          \"F-EXPOSURE-001\"\n        ],\n        \"does_not_support\": [\n          \"credential compromise\",\n          \"confirmed exploitability\"\n        ],\n        \"raw_excerpt\": \"scanme.nmap.org. 300 IN A 45.33.32.156\",\n        \"risk_claim\": \"Public exposure requires routine patch and header hygiene verification.\",\n        \"collected_by\": \"evidence_collector\"\n      },\n      {\n        \"evidence_id\": \"EV-HTTP-002\",\n        \"kind\": \"http_header_check\",\n        \"observation\": \"HTTP headers do not show a strict transport security policy in the captured response.\",\n        \"source\": \"mock_kali_http_headers\",\n        \"source_quality\": \"tool_output\",\n        \"confidence\": \"medium\",\n        \"supports\": [\n          \"F-HEADER-001\"\n        ],\n        \"does_not_support\": [\n          \"data breach\",\n          \"remote code execution\"\n        ],\n        \"raw_excerpt\": \"Strict-Transport-Security: <missing>\",\n        \"risk_claim\": \"Missing transport-security header is a compliance hygiene observation, not a confirmed compromise.\",\n        \"collected_by\": \"evidence_collector\"\n      }\n    ],\n    \"finding_dossiers\": [],\n    \"review_decisions\": [],\n    \"findings\": [],\n    \"report_claims\": [],\n    \"next_tasks\": [],\n    \"messages\": [],\n    \"created_at\": \"2026-06-17T18:08:06.590679+00:00\"\n  }\n}\n```",
+      "asap": [
+        {
+          "kind": "WorkerResult",
+          "case_id": "ASAP-DEMO-SNAPSHOT",
+          "sender": "evidence_collector",
+          "recipient": "leader",
+          "status": "completed",
+          "summary": "LLM-driven evidence collection produced two scoped, non-invasive EvidenceCards.",
+          "payload": {
+            "result_id": "RES-ba98244c",
+            "case_id": "ASAP-DEMO-SNAPSHOT",
+            "task_id": "TASK-04352f50",
+            "sender": "evidence_collector",
+            "recipient": "leader",
+            "status": "completed",
+            "summary": "LLM-driven evidence collection produced two scoped, non-invasive EvidenceCards.",
+            "evidence": [
+              {
+                "evidence_id": "EV-DNS-001",
+                "kind": "dns_lookup",
+                "observation": "Target resolves publicly and is reachable for non-invasive metadata review.",
+                "source": "mock_kali_dns",
+                "source_quality": "tool_output",
+                "confidence": "high",
+                "supports": [
+                  "F-EXPOSURE-001"
+                ],
+                "does_not_support": [
+                  "credential compromise",
+                  "confirmed exploitability"
+                ],
+                "raw_excerpt": "scanme.nmap.org. 300 IN A 45.33.32.156",
+                "risk_claim": "Public exposure requires routine patch and header hygiene verification.",
+                "collected_by": "evidence_collector"
+              },
+              {
+                "evidence_id": "EV-HTTP-002",
+                "kind": "http_header_check",
+                "observation": "HTTP headers do not show a strict transport security policy in the captured response.",
+                "source": "mock_kali_http_headers",
+                "source_quality": "tool_output",
+                "confidence": "medium",
+                "supports": [
+                  "F-HEADER-001"
+                ],
+                "does_not_support": [
+                  "data breach",
+                  "remote code execution"
+                ],
+                "raw_excerpt": "Strict-Transport-Security: <missing>",
+                "risk_claim": "Missing transport-security header is a compliance hygiene observation, not a confirmed compromise.",
+                "collected_by": "evidence_collector"
+              }
+            ],
+            "finding_dossiers": [],
+            "review_decisions": [],
+            "findings": [],
+            "report_claims": [],
+            "next_tasks": [],
+            "messages": [],
+            "created_at": "2026-06-17T18:08:06.590679+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "msg-004",
+      "sender": "ASAP-RiskReviewer",
+      "sender_type": "Agent",
+      "message_type": "text",
+      "inserted_at": null,
+      "content": "ASAP-CORE-EXECUTED runtime_agent=review_decision tool=asap_run_core\n\nASAP/1 WorkerResult case=ASAP-DEMO-SNAPSHOT from=review_decision to=leader id=TASK-REVIEW-DEMO status=completed\nSummary: Review challenged the evidence and allowed only one low-risk advisory finding.\n```json\n{\n  \"schema\": \"asap.band.v1\",\n  \"kind\": \"WorkerResult\",\n  \"payload\": {\n    \"result_id\": \"RES-b01488c4\",\n    \"case_id\": \"ASAP-DEMO-SNAPSHOT\",\n    \"task_id\": \"TASK-REVIEW-DEMO\",\n    \"sender\": \"review_decision\",\n    \"recipient\": \"leader\",\n    \"status\": \"completed\",\n    \"summary\": \"Review challenged the evidence and allowed only one low-risk advisory finding.\",\n    \"evidence\": [],\n    \"finding_dossiers\": [],\n    \"review_decisions\": [\n      {\n        \"decision_id\": \"RD-60a2483b\",\n        \"finding_id\": \"F-EXPOSURE-001\",\n        \"outcome\": \"not_confirmed\",\n        \"final_status\": \"needs_more_evidence\",\n        \"final_severity\": \"INFO\",\n        \"final_confidence\": \"low\",\n        \"evidence_ids\": [\n          \"EV-DNS-001\"\n        ],\n        \"rationale\": \"Public DNS exposure alone is expected for an internet-facing demo host and does not establish a vulnerability.\",\n        \"next_action\": \"Keep as context only; do not turn into a report finding without service/version evidence.\"\n      },\n      {\n        \"decision_id\": \"RD-669fa063\",\n        \"finding_id\": \"F-HEADER-001\",\n        \"outcome\": \"likely\",\n        \"final_status\": \"likely\",\n        \"final_severity\": \"LOW\",\n        \"final_confidence\": \"medium\",\n        \"evidence_ids\": [\n          \"EV-HTTP-002\"\n        ],\n        \"rationale\": \"Header absence is directly observed, low-impact, and suitable for an advisory hygiene recommendation.\",\n        \"next_action\": \"Recommend adding or verifying HSTS where HTTPS is intended, then re-check headers.\"\n      }\n    ],\n    \"findings\": [\n      {\n        \"finding_id\": \"F-HEADER-001\",\n        \"title\": \"Transport security header hygiene gap\",\n        \"severity\": \"LOW\",\n        \"confidence\": \"medium\",\n        \"status\": \"likely\",\n        \"evidence_ids\": [\n          \"EV-HTTP-002\"\n        ],\n        \"rationale\": \"Direct header evidence supports a low-risk advisory claim; no exploitability is claimed.\"\n      }\n    ],\n    \"risk_decision\": {\n      \"overall_risk\": \"LOW\",\n      \"rationale\": \"The review downgraded public exposure to context and kept only a low-risk header hygiene advisory.\",\n      \"finding_dossiers\": [],\n      \"review_decisions\": [\n        {\n          \"decision_id\": \"RD-60a2483b\",\n          \"finding_id\": \"F-EXPOSURE-001\",\n          \"outcome\": \"not_confirmed\",\n          \"final_status\": \"needs_more_evidence\",\n          \"final_severity\": \"INFO\",\n          \"final_confidence\": \"low\",\n          \"evidence_ids\": [\n            \"EV-DNS-001\"\n          ],\n          \"rationale\": \"Public DNS exposure alone is expected for an internet-facing demo host and does not establish a vulnerability.\",\n          \"next_action\": \"Keep as context only; do not turn into a report finding without service/version evidence.\"\n        },\n        {\n          \"decision_id\": \"RD-669fa063\",\n          \"finding_id\": \"F-HEADER-001\",\n          \"outcome\": \"likely\",\n          \"final_status\": \"likely\",\n          \"final_severity\": \"LOW\",\n          \"final_confidence\": \"medium\",\n          \"evidence_ids\": [\n            \"EV-HTTP-002\"\n          ],\n          \"rationale\": \"Header absence is directly observed, low-impact, and suitable for an advisory hygiene recommendation.\",\n          \"next_action\": \"Recommend adding or verifying HSTS where HTTPS is intended, then re-check headers.\"\n        }\n      ],\n      \"confirmed_findings\": [],\n      \"disputed_findings\": [],\n      \"requires_human_approval\": false,\n      \"requested_more_evidence\": false\n    },\n    \"report_claims\": [],\n    \"next_tasks\": [],\n    \"messages\": [],\n    \"created_at\": \"2026-06-17T18:08:06.590701+00:00\"\n  }\n}\n```",
+      "asap": [
+        {
+          "kind": "WorkerResult",
+          "case_id": "ASAP-DEMO-SNAPSHOT",
+          "sender": "review_decision",
+          "recipient": "leader",
+          "status": "completed",
+          "summary": "Review challenged the evidence and allowed only one low-risk advisory finding.",
+          "payload": {
+            "result_id": "RES-b01488c4",
+            "case_id": "ASAP-DEMO-SNAPSHOT",
+            "task_id": "TASK-REVIEW-DEMO",
+            "sender": "review_decision",
+            "recipient": "leader",
+            "status": "completed",
+            "summary": "Review challenged the evidence and allowed only one low-risk advisory finding.",
+            "evidence": [],
+            "finding_dossiers": [],
+            "review_decisions": [
+              {
+                "decision_id": "RD-60a2483b",
+                "finding_id": "F-EXPOSURE-001",
+                "outcome": "not_confirmed",
+                "final_status": "needs_more_evidence",
+                "final_severity": "INFO",
+                "final_confidence": "low",
+                "evidence_ids": [
+                  "EV-DNS-001"
+                ],
+                "rationale": "Public DNS exposure alone is expected for an internet-facing demo host and does not establish a vulnerability.",
+                "next_action": "Keep as context only; do not turn into a report finding without service/version evidence."
+              },
+              {
+                "decision_id": "RD-669fa063",
+                "finding_id": "F-HEADER-001",
+                "outcome": "likely",
+                "final_status": "likely",
+                "final_severity": "LOW",
+                "final_confidence": "medium",
+                "evidence_ids": [
+                  "EV-HTTP-002"
+                ],
+                "rationale": "Header absence is directly observed, low-impact, and suitable for an advisory hygiene recommendation.",
+                "next_action": "Recommend adding or verifying HSTS where HTTPS is intended, then re-check headers."
+              }
+            ],
+            "findings": [
+              {
+                "finding_id": "F-HEADER-001",
+                "title": "Transport security header hygiene gap",
+                "severity": "LOW",
+                "confidence": "medium",
+                "status": "likely",
+                "evidence_ids": [
+                  "EV-HTTP-002"
+                ],
+                "rationale": "Direct header evidence supports a low-risk advisory claim; no exploitability is claimed."
+              }
+            ],
+            "risk_decision": {
+              "overall_risk": "LOW",
+              "rationale": "The review downgraded public exposure to context and kept only a low-risk header hygiene advisory.",
+              "finding_dossiers": [],
+              "review_decisions": [
+                {
+                  "decision_id": "RD-60a2483b",
+                  "finding_id": "F-EXPOSURE-001",
+                  "outcome": "not_confirmed",
+                  "final_status": "needs_more_evidence",
+                  "final_severity": "INFO",
+                  "final_confidence": "low",
+                  "evidence_ids": [
+                    "EV-DNS-001"
+                  ],
+                  "rationale": "Public DNS exposure alone is expected for an internet-facing demo host and does not establish a vulnerability.",
+                  "next_action": "Keep as context only; do not turn into a report finding without service/version evidence."
+                },
+                {
+                  "decision_id": "RD-669fa063",
+                  "finding_id": "F-HEADER-001",
+                  "outcome": "likely",
+                  "final_status": "likely",
+                  "final_severity": "LOW",
+                  "final_confidence": "medium",
+                  "evidence_ids": [
+                    "EV-HTTP-002"
+                  ],
+                  "rationale": "Header absence is directly observed, low-impact, and suitable for an advisory hygiene recommendation.",
+                  "next_action": "Recommend adding or verifying HSTS where HTTPS is intended, then re-check headers."
+                }
+              ],
+              "confirmed_findings": [],
+              "disputed_findings": [],
+              "requires_human_approval": false,
+              "requested_more_evidence": false
+            },
+            "report_claims": [],
+            "next_tasks": [],
+            "messages": [],
+            "created_at": "2026-06-17T18:08:06.590701+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "msg-005",
+      "sender": "ASAP-Remediation",
+      "sender_type": "Agent",
+      "message_type": "text",
+      "inserted_at": null,
+      "content": "ASAP-CORE-EXECUTED runtime_agent=remediation_advisor tool=asap_run_core\n\nASAP/1 WorkerResult case=ASAP-DEMO-SNAPSHOT from=remediation_advisor to=leader id=TASK-REMEDIATION-DEMO status=completed\nSummary: Created advisory remediation steps without executing any change.\n```json\n{\n  \"schema\": \"asap.band.v1\",\n  \"kind\": \"WorkerResult\",\n  \"payload\": {\n    \"result_id\": \"RES-1dcb4577\",\n    \"case_id\": \"ASAP-DEMO-SNAPSHOT\",\n    \"task_id\": \"TASK-REMEDIATION-DEMO\",\n    \"sender\": \"remediation_advisor\",\n    \"recipient\": \"leader\",\n    \"status\": \"completed\",\n    \"summary\": \"Created advisory remediation steps without executing any change.\",\n    \"evidence\": [],\n    \"finding_dossiers\": [],\n    \"review_decisions\": [],\n    \"findings\": [],\n    \"remediation_plan\": {\n      \"case_id\": \"ASAP-DEMO-SNAPSHOT\",\n      \"items\": [\n        {\n          \"finding_id\": \"F-HEADER-001\",\n          \"priority\": \"P3\",\n          \"recommendation\": \"Verify HTTPS policy and add Strict-Transport-Security where appropriate.\",\n          \"owner_role\": \"Infrastructure owner\",\n          \"implementation_steps\": [\n            \"Confirm HTTPS is the canonical endpoint\",\n            \"Configure HSTS at reverse proxy or web server\",\n            \"Roll out with a conservative max-age before preload\"\n          ],\n          \"validation_steps\": [\n            \"Repeat header check\",\n            \"Confirm no mixed-content or redirect regressions\"\n          ],\n          \"automation_ready\": false,\n          \"future_automation_hook\": \"ticket:create_security_hygiene_task\"\n        }\n      ],\n      \"notes\": \"No automatic remediation was executed. This plan is advisory.\"\n    },\n    \"report_claims\": [],\n    \"next_tasks\": [],\n    \"messages\": [],\n    \"created_at\": \"2026-06-17T18:08:06.590712+00:00\"\n  }\n}\n```",
+      "asap": [
+        {
+          "kind": "WorkerResult",
+          "case_id": "ASAP-DEMO-SNAPSHOT",
+          "sender": "remediation_advisor",
+          "recipient": "leader",
+          "status": "completed",
+          "summary": "Created advisory remediation steps without executing any change.",
+          "payload": {
+            "result_id": "RES-1dcb4577",
+            "case_id": "ASAP-DEMO-SNAPSHOT",
+            "task_id": "TASK-REMEDIATION-DEMO",
+            "sender": "remediation_advisor",
+            "recipient": "leader",
+            "status": "completed",
+            "summary": "Created advisory remediation steps without executing any change.",
+            "evidence": [],
+            "finding_dossiers": [],
+            "review_decisions": [],
+            "findings": [],
+            "remediation_plan": {
+              "case_id": "ASAP-DEMO-SNAPSHOT",
+              "items": [
+                {
+                  "finding_id": "F-HEADER-001",
+                  "priority": "P3",
+                  "recommendation": "Verify HTTPS policy and add Strict-Transport-Security where appropriate.",
+                  "owner_role": "Infrastructure owner",
+                  "implementation_steps": [
+                    "Confirm HTTPS is the canonical endpoint",
+                    "Configure HSTS at reverse proxy or web server",
+                    "Roll out with a conservative max-age before preload"
+                  ],
+                  "validation_steps": [
+                    "Repeat header check",
+                    "Confirm no mixed-content or redirect regressions"
+                  ],
+                  "automation_ready": false,
+                  "future_automation_hook": "ticket:create_security_hygiene_task"
+                }
+              ],
+              "notes": "No automatic remediation was executed. This plan is advisory."
+            },
+            "report_claims": [],
+            "next_tasks": [],
+            "messages": [],
+            "created_at": "2026-06-17T18:08:06.590712+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "msg-006",
+      "sender": "ASAP-Reporter",
+      "sender_type": "Agent",
+      "message_type": "text",
+      "inserted_at": null,
+      "content": "ASAP-CORE-EXECUTED runtime_agent=compliance_reporter tool=asap_run_core\n\nASAP/1 WorkerResult case=ASAP-DEMO-SNAPSHOT from=compliance_reporter to=leader id=TASK-REPORT-DEMO status=completed\nSummary: Generated an audit-ready report claim traceable to evidence, review, and remediation.\n```json\n{\n  \"schema\": \"asap.band.v1\",\n  \"kind\": \"WorkerResult\",\n  \"payload\": {\n    \"result_id\": \"RES-a0b7b0c8\",\n    \"case_id\": \"ASAP-DEMO-SNAPSHOT\",\n    \"task_id\": \"TASK-REPORT-DEMO\",\n    \"sender\": \"compliance_reporter\",\n    \"recipient\": \"leader\",\n    \"status\": \"completed\",\n    \"summary\": \"Generated an audit-ready report claim traceable to evidence, review, and remediation.\",\n    \"evidence\": [],\n    \"finding_dossiers\": [],\n    \"review_decisions\": [],\n    \"findings\": [],\n    \"report_claims\": [\n      {\n        \"claim_id\": \"RC-HEADER-001\",\n        \"finding_id\": \"F-HEADER-001\",\n        \"statement\": \"ASAP observed a low-risk transport security header hygiene gap and recommends verification plus HSTS configuration where HTTPS is intended.\",\n        \"evidence_ids\": [\n          \"EV-HTTP-002\"\n        ],\n        \"review_decision_id\": \"RD-669fa063\",\n        \"remediation_item_ids\": [\n          \"F-HEADER-001\"\n        ]\n      }\n    ],\n    \"report_path\": \"asap/reports/local-demo/ASAP-DEMO-SNAPSHOT.md\",\n    \"next_tasks\": [],\n    \"messages\": [],\n    \"created_at\": \"2026-06-17T18:08:06.590719+00:00\"\n  }\n}\n```",
+      "asap": [
+        {
+          "kind": "WorkerResult",
+          "case_id": "ASAP-DEMO-SNAPSHOT",
+          "sender": "compliance_reporter",
+          "recipient": "leader",
+          "status": "completed",
+          "summary": "Generated an audit-ready report claim traceable to evidence, review, and remediation.",
+          "payload": {
+            "result_id": "RES-a0b7b0c8",
+            "case_id": "ASAP-DEMO-SNAPSHOT",
+            "task_id": "TASK-REPORT-DEMO",
+            "sender": "compliance_reporter",
+            "recipient": "leader",
+            "status": "completed",
+            "summary": "Generated an audit-ready report claim traceable to evidence, review, and remediation.",
+            "evidence": [],
+            "finding_dossiers": [],
+            "review_decisions": [],
+            "findings": [],
+            "report_claims": [
+              {
+                "claim_id": "RC-HEADER-001",
+                "finding_id": "F-HEADER-001",
+                "statement": "ASAP observed a low-risk transport security header hygiene gap and recommends verification plus HSTS configuration where HTTPS is intended.",
+                "evidence_ids": [
+                  "EV-HTTP-002"
+                ],
+                "review_decision_id": "RD-669fa063",
+                "remediation_item_ids": [
+                  "F-HEADER-001"
+                ]
+              }
+            ],
+            "report_path": "asap/reports/local-demo/ASAP-DEMO-SNAPSHOT.md",
+            "next_tasks": [],
+            "messages": [],
+            "created_at": "2026-06-17T18:08:06.590719+00:00"
+          }
+        }
+      ]
+    }
+  ]
+}

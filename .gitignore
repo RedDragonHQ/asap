@@ -1,0 +1,29 @@
+# Secrets / local credentials
+.env
+*.env
+agent_manifest.local.json
+agent_config.yaml
+
+# Local environments
+venv/
+.venv/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime outputs (keep curated examples under examples/)
+asap/state/
+asap/reports/
+reports/
+state/
+
+# Local cleanup archives can contain generated reports/transcripts.
+archive/
+
+# Legacy Band spikes contained hardcoded API keys; do not recreate them.
+test_*.py

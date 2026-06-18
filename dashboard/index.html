@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ASAP Case Review Console</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Band-native security review mesh</p>
+      <h1>ASAP Case Review Console</h1>
+      <p class="subtitle">Turns Band rooms into auditable security review cases: evidence, review, remediation, report, and traceability.</p>
+    </div>
+    <div class="mode-card">
+      <span id="modeBadge" class="badge safe">Loading</span>
+      <p id="modeText">Detecting local read-only dashboard or static snapshot mode...</p>
+    </div>
+  </header>
+
+  <section class="proof-grid" aria-label="Product proof points">
+    <article class="proof-card">
+      <span>Band proof</span>
+      <strong>ASAP/1 transcript</strong>
+      <p>Rooms show handoffs, WorkerResults, and <code>ASAP-CORE-EXECUTED</code> markers.</p>
+    </article>
+    <article class="proof-card">
+      <span>Evidence layer</span>
+      <strong>Governed ScanIntent/nmap</strong>
+      <p>nmap enters only through Evidence AgentCore and becomes EvidenceCards.</p>
+    </article>
+    <article class="proof-card">
+      <span>Review layer</span>
+      <strong>Adversarial adjudication</strong>
+      <p>Candidate findings are challenged by a skeptic before final ReviewDecisions.</p>
+    </article>
+    <article class="proof-card">
+      <span>Audit layer</span>
+      <strong>Traceability chain</strong>
+      <p>Report claims link back to evidence, decisions, and remediation.</p>
+    </article>
+  </section>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="panel-header">
+        <h2>Rooms / Cases</h2>
+        <button id="refreshRooms" type="button">Refresh</button>
+      </div>
+      <div id="roomList" class="room-list"></div>
+      <p class="hint">Local mode reads Band REST. Static mode reads <code>data/demo-case.json</code>.</p>
+
+      <div class="mesh-panel">
+        <div class="panel-header compact">
+          <h2>Agent Mesh</h2>
+          <span class="readonly-note">Dynamic</span>
+        </div>
+        <div id="agentList" class="agent-list"></div>
+      </div>
+    </aside>
+
+    <section class="main-panel">
+      <section class="summary-grid">
+        <article class="summary-card">
+          <span class="label">Case</span>
+          <strong id="caseId">—</strong>
+          <p id="caseTarget">Target: —</p>
+        </article>
+        <article class="summary-card">
+          <span class="label">Status</span>
+          <strong id="caseStatus">—</strong>
+          <p id="caseStage">Stage: —</p>
+        </article>
+        <article class="summary-card">
+          <span class="label">Source</span>
+          <strong id="sourceRoom">—</strong>
+          <p id="generatedAt">Generated: —</p>
+        </article>
+      </section>
+
+      <section class="timeline-panel">
+        <div class="panel-header">
+          <h2>Workflow Timeline</h2>
+          <span class="readonly-note">Read-only proof view</span>
+        </div>
+        <div id="timeline" class="timeline"></div>
+      </section>
+
+      <section class="story-panel">
+        <div class="panel-header">
+          <h2>Room Story Cards</h2>
+          <span class="readonly-note">Human-readable parser</span>
+        </div>
+        <div id="roomCards" class="card-flow"></div>
+      </section>
+
+      <section class="details-grid">
+        <article class="detail-card">
+          <h3>Evidence Cards</h3>
+          <div id="evidenceList" class="stack"></div>
+        </article>
+        <article class="detail-card">
+          <h3>Review Decisions</h3>
+          <div id="reviewList" class="stack"></div>
+        </article>
+        <article class="detail-card">
+          <h3>Remediation Plan</h3>
+          <div id="remediationList" class="stack"></div>
+        </article>
+        <article class="detail-card">
+          <h3>Report Claims</h3>
+          <div id="reportList" class="stack"></div>
+        </article>
+      </section>
+
+      <section class="trace-panel">
+        <div class="panel-header">
+          <h2>Evidence → Review → Remediation → Report Traceability</h2>
+        </div>
+        <div id="traceability" class="traceability"></div>
+      </section>
+
+      <section class="transcript-panel">
+        <div class="panel-header">
+          <h2>Band Transcript / ASAP/1 Proof</h2>
+          <button id="toggleRaw" type="button">Toggle raw text</button>
+        </div>
+        <div id="transcript" class="transcript"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    <strong>Safety boundary:</strong> public demos should use static snapshots only. The local dashboard is read-only and cannot create rooms, send messages, start cases, call DeepSeek, run nmap, or invoke security tools.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "case_id": "ASAP-DEMO-001",
+  "intent": "plan_remediation",
+  "sender": "leader",
+  "recipient": "remediation_advisor",
+  "scope": {
+    "target": "scanme.nmap.org",
+    "description": "Non-invasive external security review",
+    "authorized": true,
+    "allowed_actions": ["dns_lookup", "whois_lookup", "tcp_connect_scan", "http_header_check"],
+    "forbidden_actions": ["credential_testing", "data_extraction", "destructive_exploit"],
+    "approval_required_for": ["active_fingerprinting", "exploit_validation", "configuration_change", "auto_patch"]
+  },
+  "inputs": {
+    "findings": [
+      {
+        "finding_id": "F1",
+        "title": "Externally exposed services require ownership review",
+        "severity": "LOW",
+        "confidence": "medium",
+        "status": "informational",
+        "evidence_ids": ["E2"],
+        "rationale": "No exploitable issue confirmed in non-invasive scope."
+      }
+    ]
+  }
+}

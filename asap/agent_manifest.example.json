@@ -1,0 +1,45 @@
+{
+  "description": "Representative ASAP demo mesh. Copy to agent_manifest.local.json and set env vars for Band mode.",
+  "agents": [
+    {
+      "name": "leader",
+      "agent_class": "leader_governor",
+      "handle": "@ASAP-Leader",
+      "provider": "deepseek",
+      "band_agent_id_env": "BAND_LEADER_ID",
+      "band_api_key_env": "BAND_LEADER_KEY"
+    },
+    {
+      "name": "evidence_collector",
+      "agent_class": "evidence_collector",
+      "handle": "@ASAP-Evidence",
+      "provider": "deepseek",
+      "band_agent_id_env": "BAND_EVIDENCE_ID",
+      "band_api_key_env": "BAND_EVIDENCE_KEY"
+    },
+    {
+      "name": "review_decision",
+      "agent_class": "review_decision",
+      "handle": "@ASAP-RiskReviewer",
+      "provider": "deepseek",
+      "band_agent_id_env": "BAND_REVIEW_ID",
+      "band_api_key_env": "BAND_REVIEW_KEY"
+    },
+    {
+      "name": "remediation_advisor",
+      "agent_class": "action_planner",
+      "handle": "@ASAP-Remediation",
+      "provider": "deepseek",
+      "band_agent_id_env": "BAND_REMEDIATION_ID",
+      "band_api_key_env": "BAND_REMEDIATION_KEY"
+    },
+    {
+      "name": "compliance_reporter",
+      "agent_class": "delivery_reporter",
+      "handle": "@ASAP-Reporter",
+      "provider": "deepseek",
+      "band_agent_id_env": "BAND_REPORTER_ID",
+      "band_api_key_env": "BAND_REPORTER_KEY"
+    }
+  ]
+}

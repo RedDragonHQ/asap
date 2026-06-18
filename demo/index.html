@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ASAP — Band-Native Security Review Mesh</title>
+  <style>
+    :root { color-scheme: dark; --bg:#071019; --panel:#0d1826; --text:#e5edf7; --muted:#91a4bc; --blue:#5dd6ff; --green:#69f0ae; --border:rgba(148,163,184,.2); }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--text); background: radial-gradient(circle at 15% 0%, rgba(93,214,255,.16), transparent 34%), linear-gradient(135deg, #06101a, #091827 48%, #071019); }
+    main { max-width: 1080px; margin: 0 auto; padding: 56px 24px; }
+    .eyebrow { color: var(--blue); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { max-width: 860px; margin: 10px 0 14px; font-size: clamp(38px, 7vw, 78px); line-height: .95; letter-spacing: -.05em; }
+    .subtitle { max-width: 760px; color: var(--muted); font-size: 19px; line-height: 1.6; }
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; margin: 28px 0 34px; }
+    a.button { border: 1px solid var(--border); border-radius: 999px; color: var(--text); display: inline-flex; font-weight: 800; padding: 12px 18px; text-decoration: none; }
+    a.primary { background: rgba(93,214,255,.14); border-color: rgba(93,214,255,.5); }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+    .card { background: rgba(13,24,38,.86); border: 1px solid var(--border); border-radius: 22px; padding: 20px; }
+    .card span { color: var(--green); display: block; font-size: 11px; font-weight: 800; letter-spacing: .1em; margin-bottom: 8px; text-transform: uppercase; }
+    .card p, .safety { color: var(--muted); line-height: 1.55; }
+    code { color: #bfdbfe; }
+    .safety { border: 1px solid var(--border); border-radius: 18px; margin-top: 22px; padding: 16px; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Band of Agents · Track 3 regulated workflows</p>
+    <h1>ASAP turns standalone security agents into a governed review team.</h1>
+    <p class="subtitle">ASAP is a Band-native, leader-governed security review mesh. A human starts a case in Band; specialist agents collect governed evidence, challenge overclaims, plan advisory remediation, and produce traceable report claims.</p>
+
+    <div class="actions">
+      <a class="button primary" href="../dashboard/index.html?static=1">Open static Case Review Console</a>
+      <a class="button" href="../README.md">Read local quickstart</a>
+    </div>
+
+    <section class="grid">
+      <article class="card">
+        <span>Collaboration layer</span>
+        <h2>Band is the workflow surface</h2>
+        <p>Leader, Evidence, Review, Remediation, and Reporter coordinate through Band rooms, @mentions, ASAP/1 blocks, and transcript proof.</p>
+      </article>
+      <article class="card">
+        <span>Evidence layer</span>
+        <h2>Governed nmap, not raw scanning</h2>
+        <p>Scan requests become <code>ScanIntent</code>, pass deterministic policy/compiler checks, and enter the workflow only as EvidenceCards.</p>
+      </article>
+      <article class="card">
+        <span>Review layer</span>
+        <h2>Adversarial decisioning</h2>
+        <p>Review uses candidate evaluation, skeptic critique, and final adjudication to prevent scanner/banner observations from becoming unsupported findings.</p>
+      </article>
+    </section>
+
+    <p class="safety"><strong>Safety boundary:</strong> this public page links to a static snapshot. It cannot create Band rooms, call DeepSeek, run nmap, or invoke Kali tooling. Live workspace access is private for safety and cost control.</p>
+  </main>
+</body>
+</html>

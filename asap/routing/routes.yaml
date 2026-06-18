@@ -1,0 +1,51 @@
+# ASAP routing template.
+# Leader asks the Router for candidates; Leader keeps final governance authority.
+
+routes:
+  - intent: start_case
+    agent_class: leader_governor
+    candidates:
+      - name: leader
+        reason: Default case governor for scope, routing, approval, and closeout.
+        safety_level: passive
+        requires_approval: false
+
+  - intent: collect_evidence
+    agent_class: evidence_collector
+    candidates:
+      - name: evidence_collector
+        when:
+          target_types: [domain, ip]
+          allowed_actions: [dns_lookup, whois_lookup, scan_intent_planning, governed_nmap_scan, http_header_check]
+        reason: Public domain/IP target with non-invasive evidence scope; governed ScanIntent/nmap context is compiled and gated inside the Evidence AgentCore.
+        safety_level: active
+        requires_approval: false
+
+  - intent: review_evidence
+    agent_class: review_decision
+    candidates:
+      - name: review_decision
+        when:
+          evidence_types: [network_exposure, http_headers, target_scope]
+        reason: Evidence sufficiency and false-positive review for security observations.
+        safety_level: passive
+        requires_approval: false
+
+  - intent: plan_remediation
+    agent_class: action_planner
+    candidates:
+      - name: remediation_advisor
+        reason: Advisory remediation planner with no automatic system changes.
+        safety_level: delivery
+        requires_approval: false
+
+  - intent: generate_report
+    agent_class: delivery_reporter
+    candidates:
+      - name: compliance_reporter
+        when:
+          audience: [compliance, technical]
+          frameworks: [SOC2, CIS Controls]
+        reason: Evidence-linked compliance report with audit trail.
+        safety_level: delivery
+        requires_approval: false

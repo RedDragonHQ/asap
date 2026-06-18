@@ -1,0 +1,63 @@
+{
+  "agents": [
+    {
+      "name": "leader",
+      "handle": "@ASAP-Leader",
+      "agent_class": "leader_governor",
+      "description": "Owns case state, scope, routing, approval gates, and deterministic closeout.",
+      "configured": true,
+      "capabilities": [
+        {"name": "case_governance", "description": "Create and govern security review cases", "safety_level": "passive"},
+        {"name": "task_routing", "description": "Route work to pluggable specialist agents", "safety_level": "passive"},
+        {"name": "approval_gate", "description": "Escalate high-impact decisions to humans", "safety_level": "passive"}
+      ]
+    },
+    {
+      "name": "evidence_collector",
+      "handle": "@ASAP-Evidence",
+      "agent_class": "evidence_collector",
+      "description": "Collects scoped facts through DNS/WHOIS and governed ScanIntent/nmap evidence without making final risk claims.",
+      "configured": true,
+      "capabilities": [
+        {"name": "dns_lookup", "description": "Collect DNS observations", "safety_level": "passive"},
+        {"name": "whois_lookup", "description": "Collect registration observations", "safety_level": "passive"},
+        {"name": "scan_intent_planning", "description": "Map scan/review requests into non-executable ScanIntent", "safety_level": "passive"},
+        {"name": "governed_nmap_scan", "description": "Compile allowlisted nmap profiles and optionally execute XML scans behind policy/env gates", "safety_level": "active"}
+      ]
+    },
+    {
+      "name": "review_decision",
+      "handle": "@ASAP-RiskReviewer",
+      "agent_class": "review_decision",
+      "description": "Runs adversarial evidence review, challenges weak claims, assigns risk, and requests escalation when needed.",
+      "configured": true,
+      "capabilities": [
+        {"name": "candidate_evaluation", "description": "Build initial finding dossiers from evidence", "safety_level": "passive"},
+        {"name": "skeptic_critique", "description": "Challenge scanner/banner overclaims and missing evidence", "safety_level": "passive"},
+        {"name": "final_adjudication", "description": "Produce conservative ReviewDecisions after critique", "safety_level": "passive"}
+      ]
+    },
+    {
+      "name": "remediation_advisor",
+      "handle": "@ASAP-Remediation",
+      "agent_class": "action_planner",
+      "description": "Creates advisory remediation plans and validation steps without executing changes.",
+      "configured": true,
+      "capabilities": [
+        {"name": "advisory_remediation", "description": "Produce advisory remediation recommendations", "safety_level": "delivery"},
+        {"name": "validation_steps", "description": "Define validation steps", "safety_level": "delivery"}
+      ]
+    },
+    {
+      "name": "compliance_reporter",
+      "handle": "@ASAP-Reporter",
+      "agent_class": "delivery_reporter",
+      "description": "Generates evidence-linked report claims and SOC 2-style Markdown reports.",
+      "configured": true,
+      "capabilities": [
+        {"name": "traceable_report", "description": "Generate report claims linked to evidence and review decisions", "safety_level": "delivery"},
+        {"name": "soc2_template", "description": "Render SOC 2 selected-control exposure review", "safety_level": "delivery"}
+      ]
+    }
+  ]
+}

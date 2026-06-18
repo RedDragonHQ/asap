@@ -1,0 +1,32 @@
+{
+  "case_id": "ASAP-DEMO-001",
+  "intent": "review_evidence",
+  "sender": "leader",
+  "recipient": "review_decision",
+  "scope": {
+    "target": "scanme.nmap.org",
+    "description": "Non-invasive external security review",
+    "authorized": true,
+    "allowed_actions": ["dns_lookup", "whois_lookup", "tcp_connect_scan", "http_header_check"],
+    "forbidden_actions": ["credential_testing", "data_extraction", "destructive_exploit"],
+    "approval_required_for": ["active_fingerprinting", "exploit_validation", "configuration_change", "auto_patch"]
+  },
+  "inputs": {
+    "evidence": [
+      {
+        "evidence_id": "E2",
+        "kind": "network_exposure",
+        "observation": "SSH and HTTP are externally reachable.",
+        "source": "safe_fixture:nmap_summary",
+        "confidence": "medium"
+      },
+      {
+        "evidence_id": "E3",
+        "kind": "http_headers",
+        "observation": "HTTP response does not provide a confirmed vulnerable product version.",
+        "source": "safe_fixture:http_headers",
+        "confidence": "medium"
+      }
+    ]
+  }
+}

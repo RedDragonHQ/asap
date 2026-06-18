@@ -1,0 +1,17 @@
+{
+  "case_id": "ASAP-DEMO-001",
+  "intent": "collect_evidence",
+  "sender": "leader",
+  "recipient": "evidence_collector",
+  "scope": {
+    "target": "scanme.nmap.org",
+    "description": "Non-invasive external security review",
+    "authorized": true,
+    "allowed_actions": ["dns_lookup", "whois_lookup", "tcp_connect_scan", "http_header_check"],
+    "forbidden_actions": ["credential_testing", "data_extraction", "destructive_exploit"],
+    "approval_required_for": ["active_fingerprinting", "exploit_validation", "configuration_change", "auto_patch"]
+  },
+  "inputs": {
+    "requested_evidence": ["dns", "whois", "ports", "http_headers"]
+  }
+}
