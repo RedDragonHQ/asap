@@ -22,6 +22,9 @@ asap/reports/
 reports/
 state/
 dashboard/data/local-sessions/
+logs/
+*.log
+*.jsonl
 
 # Local cleanup archives can contain generated reports/transcripts.
 archive/

@@ -1,7 +1,7 @@
 # CLAUDE.md — bandai / ASAP
 
 > **Band of Agents Hackathon (2026-06-12 → 2026-06-19)**  
-> **ASAP: Band-Native Security Review Mesh**
+> **ASAP: Agentic Security Assurance Protocol / Band-Native Security Review Mesh**
 
 This file is the **AI bootloader** for `bandai/`: stable architecture, routing rules, safety boundaries, and source-of-truth pointers. It is **not** the current status or task tracker.
 
@@ -37,7 +37,7 @@ If this file conflicts with `STATUS.md` about **current status / next action**, 
 
 ## 1. Project one-liner
 
-ASAP is a **Band-native, leader-governed security review mesh** where independently useful specialist agents collaborate through Band to produce auditable, human-reviewed enterprise security outcomes.
+ASAP — **Agentic Security Assurance Protocol** — is a **Band-native, leader-governed security review mesh** where independently useful specialist agents collaborate through Band to produce auditable, human-reviewed enterprise security outcomes.
 
 Core thesis:
 
@@ -180,7 +180,9 @@ Do not expose endpoints that let strangers trigger:
 - future scanner execution;
 - credentialed API calls.
 
-Live Band agents are for private demo / recording context.
+Live Band agents are for private demo / recording context. Public navigation shows both an `Operator Room` link (Plan B local chatroom) and a `Live Dashboard` link (real Band rooms reader). Both default-route to safe gate pages (`dashboard/operator-room.html` and `dashboard/live-dashboard.html`) unless `dashboard/ui-config.js` flips `showRealChatroomEntry: true` and/or `showLiveDashboardEntry: true` for private/operator use.
+
+The dashboard server (`dashboard/server.py`) serves the whole `bandai/` surface through a strict allowlist: only `index.html`, `introduction.html`, `README.md`, and content under `dashboard/`, `demo/`, `submission/` is reachable. `.env`, `.git`, `asap/`, `archive/`, dotfiles, and `.py` files are blocked. `introduction.html` renders `README.md` at load time via vendored `dashboard/vendor/marked.min.js` — there is no second hand-written introduction document to drift out of sync.
 
 ---
 
@@ -191,12 +193,14 @@ bandai/
 ├── CLAUDE.md                    # AI bootloader: stable invariants + truth-source pointers
 ├── STATUS.md                    # AI-facing current status and next actions
 ├── README.md                    # public-facing project intro + quickstart
+├── index.html                   # root redirect to demo/index.html
+├── introduction.html            # renders README.md at load time via dashboard/vendor/marked.min.js
 ├── design.md                    # long-form architecture narrative
 ├── submission-plan.md           # video / demo URL / submission plan
 ├── DESIGN.md                    # dashboard/demo visual direction for polish passes
 ├── hackathon-brief.md           # official requirement snapshot
 ├── asap-architecture-qa.md      # architecture Q&A
-├── dashboard/                   # local Band reader + Plan B local chatroom + static snapshot mode
+├── dashboard/                   # local Band reader (Live Dashboard) + Plan B local chatroom + static snapshot + gate pages
 ├── reports/                     # generated or curated report artifacts
 └── asap/
     ├── core/

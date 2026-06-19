@@ -6,6 +6,8 @@ const chatState = {
 };
 
 const $ = (id) => document.getElementById(id);
+const POLL_INTERVAL_MS = 1200;
+const MAX_POLL_ATTEMPTS = 120;
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -130,12 +132,33 @@ async function sendMessage(event) {
     await createSession();
   }
   const content = $('messageInput').value.trim();
-  if (!content) return;
+  if (!content || !chatState.session) return;
+
+  const existingMessages = chatState.session.messages || [];
+  $('messageInput').value = '';
+  renderMessages([
+    ...existingMessages,
+    {
+      id: 'pending-human-message',
+      content,
+      sender_id: 'human',
+      sender_name: 'Human Operator',
+      sender_type: 'Human',
+    },
+    {
+      id: 'pending-agent-route',
+      content: 'Processing local AgentCore route in the background. This transcript will refresh automatically.',
+      sender_id: 'operator_room',
+      sender_name: 'Operator Room',
+      sender_type: 'System',
+    },
+  ]);
+
   try {
     const payload = await postJson(`/api/local-chat/sessions/${encodeURIComponent(chatState.session.id)}/messages`, { content });
-    $('messageInput').value = '';
     setSession(payload.session, payload.snapshot);
     await loadSessions();
+    pollSessionUntilIdle(chatState.session.id);
   } catch (error) {
     renderSystemError(error.message);
   }
@@ -145,7 +168,8 @@ function setSession(session, snapshot) {
   chatState.session = session;
   chatState.snapshot = snapshot;
   $('activeSession').textContent = session?.id || '—';
-  $('sessionMeta').textContent = session ? `${session.title || 'Untitled'} · roles: ${(session.roles || []).join(', ')}` : 'No session';
+  const status = session?.processing ? ' · processing…' : '';
+  $('sessionMeta').textContent = session ? `${session.title || 'Untitled'} · roles: ${(session.roles || []).join(', ')}${status}` : 'No session';
   $('consoleLink').href = session ? `index.html?local=${encodeURIComponent(session.id)}` : 'index.html';
   renderMessages(session?.messages || []);
   renderSnapshotPreview(snapshot);
@@ -171,6 +195,22 @@ function renderMessages(messages) {
     `;
   }).join('');
   $('chatMessages').scrollTop = $('chatMessages').scrollHeight;
+}
+
+async function pollSessionUntilIdle(sessionId, attempt = 0) {
+  if (!sessionId || attempt >= MAX_POLL_ATTEMPTS) return;
+  await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+  try {
+    const sessionPayload = await fetchJson(`/api/local-chat/sessions/${encodeURIComponent(sessionId)}`);
+    const snapshot = await fetchJson(`/api/local-chat/sessions/${encodeURIComponent(sessionId)}/snapshot`);
+    setSession(sessionPayload.session, snapshot);
+    await loadSessions();
+    if (sessionPayload.session?.processing) {
+      pollSessionUntilIdle(sessionId, attempt + 1);
+    }
+  } catch (error) {
+    renderSystemError(error.message);
+  }
 }
 
 function renderSnapshotPreview(snapshot) {

@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>ASAP Pitch Deck</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --canvas: #010102;
+      --surface-1: #0f1011;
+      --surface-2: #141516;
+      --surface-3: #18191a;
+      --hairline: #23252a;
+      --hairline-strong: #34343a;
+      --ink: #f7f8f8;
+      --ink-muted: #d0d6e0;
+      --ink-subtle: #8a8f98;
+      --accent: #5e6ad2;
+      --success: #27a644;
+      --review: #8b7cf6;
+      --warning: #f1c21b;
+      --orange: #d97706;
+      --shadow: 0 1px 0 rgba(255,255,255,.03) inset;
+    }
+    * { box-sizing: border-box; }
+    @page { size: 16in 9in; margin: 0; }
+    html, body {
+      margin: 0;
+      width: 1600px;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: -0.01em;
+    }
+    .slide {
+      position: relative;
+      width: 1600px;
+      height: 900px;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+      padding: 56px 72px 52px;
+      background: var(--canvas);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 26px;
+    }
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.72), transparent 66%);
+    }
+    header, .content, footer { position: relative; z-index: 1; }
+    header, footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      color: var(--ink-subtle);
+      font-size: 14px;
+    }
+    .brand { color: var(--ink); font-weight: 650; letter-spacing: -.03em; }
+
+    /* --- default 2-col content for cover --- */
+    .content {
+      display: grid;
+      grid-template-columns: .95fr 1.05fr;
+      gap: 58px;
+      align-items: center;
+      min-height: 0;
+    }
+
+    /* --- layout variants (flex column so .grow children fill remaining space) --- */
+    .content.stack { display: flex; flex-direction: column; gap: 38px; }
+    .content.hero-stack { display: flex; flex-direction: column; gap: 46px; }
+    .content.cols3 { display: flex; flex-direction: column; gap: 42px; }
+    .grow { flex: 1 1 0; min-height: 0; }
+
+    .left { min-width: 0; }
+    .eyebrow {
+      margin: 0 0 14px;
+      color: var(--ink-subtle);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    h1, h2, p { margin-top: 0; }
+    h1 {
+      margin: 0 0 18px;
+      font-size: 52px;
+      line-height: 1.05;
+      font-weight: 600;
+      letter-spacing: -.052em;
+    }
+    h1.compact { font-size: 44px; margin-bottom: 14px; }
+    .cover-title {
+      font-size: 132px;
+      line-height: .82;
+      letter-spacing: -.09em;
+      margin-bottom: 28px;
+    }
+    h2 {
+      margin: 0 0 18px;
+      font-size: 48px;
+      line-height: 1.04;
+      font-weight: 600;
+      letter-spacing: -.05em;
+    }
+    .subtitle, li {
+      color: var(--ink-subtle);
+      font-size: 20px;
+      line-height: 1.45;
+      letter-spacing: -.015em;
+    }
+    .subtitle { margin-bottom: 0; max-width: 1100px; }
+    .subtitle code { font-size: 18px; }
+    ul { margin: 0; padding-left: 24px; }
+    li { margin: 8px 0; }
+    .quote {
+      margin-top: 26px;
+      border-left: 2px solid var(--accent);
+      padding-left: 16px;
+      color: var(--ink-muted);
+      font-size: 20px;
+      line-height: 1.42;
+    }
+
+    .panel,
+    .block {
+      border: 1px solid var(--hairline);
+      background: var(--surface-1);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+    }
+    .panel { padding: 18px 20px; }
+    .panel.compact { padding: 14px 18px; }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--hairline);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .panel-head span,
+    .block span {
+      color: var(--ink-subtle);
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .panel-head code,
+    .panel p code { color: var(--ink-muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .panel-body { margin: 0; color: var(--ink-subtle); font-size: 16px; line-height: 1.45; }
+
+    .blocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .blocks.single { grid-template-columns: 1fr; }
+    .blocks.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .blocks.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .blocks.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .blocks.grow .block { height: 100%; min-height: 0; padding: 26px 24px 28px; }
+    .blocks.grow .block strong { font-size: 24px; margin: 12px 0 12px; }
+    .blocks.grow .block p { font-size: 17.5px; line-height: 1.56; }
+    .blocks.grow .block p code { font-size: 15px; }
+    .blocks.five.grow .block strong { font-size: 22px; }
+    .blocks.five.grow .block p { font-size: 16.5px; line-height: 1.5; }
+    .block {
+      position: relative;
+      min-height: 140px;
+      padding: 22px 22px 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .block::before {
+      content: "";
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      top: 0;
+      height: 2px;
+      background: var(--accent);
+    }
+    .block.evidence::before { background: var(--success); }
+    .block.review::before { background: var(--review); }
+    .block.remediation::before { background: var(--orange); }
+    .block.report::before { background: var(--warning); }
+    .block strong {
+      display: block;
+      margin: 10px 0 10px;
+      color: var(--ink);
+      font-size: 21px;
+      line-height: 1.18;
+      letter-spacing: -.025em;
+    }
+    .block p {
+      margin: 0;
+      color: var(--ink-subtle);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .block p code { font-size: 14px; }
+
+    .flow, .protocol {
+      display: grid;
+      gap: 8px;
+    }
+    .flow { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .protocol { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .flow em,
+    .protocol code {
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--ink-muted);
+      font-style: normal;
+      text-align: center;
+      padding: 14px 10px;
+      font-size: 15px;
+    }
+    .protocol code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; font-size: 13px; }
+    .stack { display: grid; gap: 12px; }
+    code { color: var(--ink-muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    @media print { .slide { page-break-after: always; break-after: page; } }
+  </style>
+</head>
+<body>
+
+  <!-- Slide 1: Cover (unchanged per spec) -->
+  <section class="slide">
+    <header><span class="brand">ASAP · Agentic Security Assurance Protocol</span><span>Band of Agents · Track 3</span></header>
+    <div class="content">
+      <div class="left">
+        <p class="eyebrow">Band-native security review mesh</p>
+        <h1 class="cover-title">ASAP</h1>
+        <h2>Agentic Security Assurance Protocol</h2>
+        <p class="subtitle">A Leader-governed agent team for auditable evidence, adversarial review, advisory remediation, and traceable enterprise security reports.</p>
+        <p class="quote">Standalone security agents are useful. Band makes them collaborative, governed, and auditable.</p>
+      </div>
+      <div class="stack">
+        <section class="panel"><div class="panel-head"><span>ChatOps flow</span><code>@ASAP-Leader start_case</code></div><div class="flow"><em>Human</em><em>Leader</em><em>Evidence</em><em>Review</em><em>Remediation</em><em>Reporter</em></div></section>
+        <div class="blocks">
+          <article class="block"><span>Band layer</span><strong>Workflow substrate</strong><p>Agents coordinate through rooms, @mentions, handoffs, and visible protocol proof.</p></article>
+          <article class="block review"><span>Review layer</span><strong>Candidate → skeptic → adjudicator</strong><p>Claims are challenged before they become report-eligible findings.</p></article>
+        </div>
+      </div>
+    </div>
+    <footer><span>Public demo is static by design.</span><span>01</span></footer>
+  </section>
+
+  <!-- Slide 2: Business problem + strategy (hero-stack: heading top, 3-col strategy bottom) -->
+  <section class="slide">
+    <header><span class="brand">Problem &amp; Strategy</span><span>From scanner output to assurance</span></header>
+    <div class="content hero-stack">
+      <div>
+        <p class="eyebrow">Why ASAP</p>
+        <h1>Enterprise security review needs more than a scanner.</h1>
+        <p class="subtitle">Regulated teams need case ownership, evidence provenance, false-positive control, approval gates, and reports that trace back to evidence. Scanner output alone is not assurance.</p>
+      </div>
+      <div class="blocks three grow">
+        <article class="block">
+          <span>Business pain</span>
+          <strong>Scanners over-claim, audits lose the chain</strong>
+          <p>Banners become findings. Agent chat becomes assertion. Reports stop being defensible the moment auditors ask "show me the evidence." Compliance loses trust in agent output.</p>
+        </article>
+        <article class="block evidence">
+          <span>Our strategy</span>
+          <strong>Governed agent mesh on Band</strong>
+          <p>Leader governs scope and routing. Specialists collaborate through Band rooms. The ASAP/1 protocol carries every claim through evidence → review → remediation → report. Five replaceable agent classes, one typed contract.</p>
+        </article>
+        <article class="block review">
+          <span>How it works</span>
+          <strong>One Band room, typed handoffs</strong>
+          <p>User mentions Leader; Leader emits <code>AgentTask</code>; specialists return <code>WorkerResult</code>; closeout produces a SOC 2-style report with full traceability. Same flow in Band or local transport.</p>
+        </article>
+      </div>
+    </div>
+    <footer><span>Track 3 · Regulated &amp; high-stakes workflows</span><span>02</span></footer>
+  </section>
+
+  <!-- Slide 3: 5 agent classes + extensibility (vertical stack: heading + 5-card strip + extension panel) -->
+  <section class="slide">
+    <header><span class="brand">Agent mesh</span><span>Five classes, one contract</span></header>
+    <div class="content stack">
+      <div>
+        <p class="eyebrow">Same outside, different inside</p>
+        <h1 class="compact">Five pluggable agent classes behind one contract.</h1>
+        <p class="subtitle"><code>AgentTask → AgentCore.run() → WorkerResult</code> stays uniform across roles. Concrete internals vary by responsibility; specialists are independently useful and replaceable.</p>
+      </div>
+      <div class="blocks five grow">
+        <article class="block"><span>Leader</span><strong>Deterministic governor</strong><p>Scope, routing, approvals, closeout. Never authors prose; closeout is deterministic.</p></article>
+        <article class="block evidence"><span>Evidence</span><strong>Governed collector</strong><p>ScanIntent + tools → <code>EvidenceCard</code>s. Raw flags blocked; RFC1918 for real scans.</p></article>
+        <article class="block review"><span>Review</span><strong>Adversarial decision</strong><p>Evaluator → skeptic → adjudicator. Three voices downgrade unsupported claims.</p></article>
+        <article class="block remediation"><span>Remediation</span><strong>Advisory planner</strong><p>Fix + verify plan, never auto-patch. Humans approve every high-impact action.</p></article>
+        <article class="block report"><span>Reporter</span><strong>Traceability assembler</strong><p>Claims link to evidence + review IDs. SOC 2-style template, draft status.</p></article>
+      </div>
+      <section class="panel compact">
+        <div class="panel-head"><span>Extensibility</span><code>python -m asap.scaffold_agent --class evidence_collector --name http_header_collector --handle @ASAP-HTTPHeaders</code></div>
+        <p class="panel-body">A new specialist is a new <code>AgentCore</code> plus a role prompt, a manifest entry, and a <code>routes.yaml</code> snippet. Leader does not need to be rewritten — it routes by capability class, not by agent name.</p>
+      </section>
+    </div>
+    <footer><span>Mesh, not a fixed pipeline. Workers are swap-in / swap-out.</span><span>03</span></footer>
+  </section>
+
+  <!-- Slide 4: Three-layer stack — AgentCore / LLM / Band (cols3 layout) -->
+  <section class="slide">
+    <header><span class="brand">Architecture</span><span>AgentCore · LLM · Band</span></header>
+    <div class="content cols3">
+      <div>
+        <p class="eyebrow">Layers, not a monolith</p>
+        <h1 class="compact">Three layers, three responsibilities.</h1>
+        <p class="subtitle">LLM does intelligence. Protocol does rigor. Band does collaboration. No layer is allowed to do another layer's job — that is what keeps the workflow auditable.</p>
+      </div>
+      <div class="blocks three grow">
+        <article class="block">
+          <span>AgentCore</span>
+          <strong>Deterministic protocol &amp; rigor</strong>
+          <p>Pydantic-typed objects, scope &amp; traceability policy, typed <code>WorkerResult</code>. Authoritative state changes flow only through here — every claim has a checked shape. Same contract across local and Band runtime.</p>
+        </article>
+        <article class="block evidence">
+          <span>LLM (DeepSeek)</span>
+          <strong>Role-bounded intelligence</strong>
+          <p>Workers analyze evidence and draft narrative. The online Leader runs a <em>locked LLM shell</em> for narrow human-entry parsing. No LLM authors ASAP/1 JSON or invents evidence. Mock mode keeps tests reproducible.</p>
+        </article>
+        <article class="block review">
+          <span>Band</span>
+          <strong>Collaboration substrate</strong>
+          <p>Rooms, @mentions, handoffs, transcript. Fenced <code>ASAP/1</code> blocks and <code>ASAP-CORE-EXECUTED</code> markers make delegations visible — Band is the workflow layer, not a notification pipe. Transcript is audit-friendly by default.</p>
+        </article>
+      </div>
+    </div>
+    <footer><span>Same contract carries across local transport and Band transport.</span><span>04</span></footer>
+  </section>
+
+  <!-- Slide 5: AgentCore enforcement + EvidenceCard + deadlock prevention (full-width stack) -->
+  <section class="slide">
+    <header><span class="brand">Protocol enforcement</span><span>EvidenceCard · bounded states · closeout</span></header>
+    <div class="content stack">
+      <div>
+        <p class="eyebrow">Typed contracts, bounded states</p>
+        <h1>Drift and deadlock are blocked at the contract layer.</h1>
+        <p class="subtitle"><code>EvidenceCard</code> separates observation from claim. <code>WorkerResult</code> returns a bounded status enum, not free chat. Leader owns the only deterministic closeout path — every case has a terminal state.</p>
+      </div>
+      <section class="panel">
+        <div class="panel-head"><span>Rigor chain</span><code>No traceability → no claim</code></div>
+        <div class="protocol"><code>EvidenceCard</code><code>FindingDossier</code><code>ReviewDecision</code><code>RemediationPlan</code><code>ReportClaim</code></div>
+      </section>
+      <div class="blocks three grow">
+        <article class="block evidence">
+          <span>EvidenceCard</span>
+          <strong>Observation, not finding</strong>
+          <p>Each card states what was observed and what it <em>cannot</em> support. Review must promote a card before Reporter is allowed to cite it.</p>
+        </article>
+        <article class="block review">
+          <span>Bounded WorkerResult</span>
+          <strong>Enum status, not chat</strong>
+          <p><code>completed</code> / <code>needs_more_evidence</code> / <code>blocked</code> / <code>needs_approval</code> / <code>rejected</code>. Workers cannot loop forever in narration.</p>
+        </article>
+        <article class="block remediation">
+          <span>Routes + closeout</span>
+          <strong>Leader ends the case</strong>
+          <p><code>routes.yaml</code> hands off by capability class; deterministic closeout emits report path, claim count, and limitations.</p>
+        </article>
+      </div>
+    </div>
+    <footer><span>Locked LLM shell + typed contracts + deterministic routing → no runaway loops.</span><span>05</span></footer>
+  </section>
+
+  <!-- Slide 6: Enterprise-grade security design (hero + 4-grid) -->
+  <section class="slide">
+    <header><span class="brand">Enterprise safety</span><span>Governed by design</span></header>
+    <div class="content hero-stack">
+      <div>
+        <p class="eyebrow">Safety as a product decision</p>
+        <h1>Private live workflow. Static public surface. Intent-based scanner.</h1>
+        <p class="subtitle">ASAP is designed for regulated environments. Every potentially destructive surface is removed by default; high-impact actions require Leader and human approval. The public demo is read-only on purpose.</p>
+      </div>
+      <div class="blocks four grow">
+        <article class="block remediation">
+          <span>Scope</span>
+          <strong>RFC1918 only for real nmap</strong>
+          <p>Mock by default. Real execution requires <code>ASAP_ENABLE_NMAP_EXECUTION=1</code> plus an authorized private target. Authorized targets only, every time.</p>
+        </article>
+        <article class="block evidence">
+          <span>Intent boundary</span>
+          <strong>ScanIntent, not raw flags</strong>
+          <p>Natural language → <code>ScanIntent</code> → deterministic compiler → allowlisted profile. LLM never generates shell commands. Compiled profile only.</p>
+        </article>
+        <article class="block review">
+          <span>Public surface</span>
+          <strong>Static landing only</strong>
+          <p>No POST endpoints, no Band writes, no DeepSeek calls, no Kali tools. Operator Room link routes to a safe disabled state. Read-only by design.</p>
+        </article>
+        <article class="block report">
+          <span>Out of scope</span>
+          <strong>No auto-exploit, no auto-patch</strong>
+          <p>No credential testing, brute force, exploit validation, data extraction, destructive checks, or remediation execution. Boundary is a product decision.</p>
+        </article>
+      </div>
+    </div>
+    <footer><span>Approval-gated. Audit-friendly. Suitable for regulated review.</span><span>06</span></footer>
+  </section>
+
+</body>
+</html>

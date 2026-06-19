@@ -7,11 +7,30 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="hero">
-    <div>
+  <nav class="topbar" aria-label="ASAP navigation">
+    <a class="brand" href="../index.html">ASAP · Agentic Security Assurance Protocol</a>
+    <div class="topbar-links">
+      <a href="../index.html">Home</a>
+      <a href="../introduction.html">Introduction</a>
+      <a href="index.html?static=1" aria-current="page">Demo</a>
+      <a href="live-dashboard.html" data-live-dashboard-entry data-real-href="index.html" data-disabled-href="live-dashboard.html">Live Dashboard</a>
+      <a href="operator-room.html" data-real-chatroom-entry data-real-href="chatroom.html" data-disabled-href="operator-room.html">Operator Room</a>
+    </div>
+    <button id="themeToggle" class="theme-toggle" type="button">Light</button>
+  </nav>
+
+  <header class="hero case-hero">
+    <div class="hero-copy">
       <p class="eyebrow">Band-native security review mesh</p>
       <h1>ASAP Case Review Console</h1>
-      <p class="subtitle">Turns Band rooms into auditable security review cases: evidence, review, remediation, report, and traceability.</p>
+      <p class="subtitle">A minimal enterprise security case console for Band transcripts: clean for humans, structured for machines, and strict about evidence, review, approval boundaries, and traceability.</p>
+      <div class="hero-ledger" aria-label="ASAP protocol chain">
+        <span>Human-readable</span>
+        <span>Machine-readable</span>
+        <span>EvidenceCard</span>
+        <span>ReviewDecision</span>
+        <span>ReportClaim</span>
+      </div>
     </div>
     <div class="mode-card">
       <span id="modeBadge" class="badge safe">Loading</span>
@@ -20,25 +39,25 @@
   </header>
 
   <section class="proof-grid" aria-label="Product proof points">
-    <article class="proof-card">
-      <span>Band proof</span>
-      <strong>ASAP/1 transcript</strong>
-      <p>Rooms show handoffs, WorkerResults, and <code>ASAP-CORE-EXECUTED</code> markers.</p>
+    <article class="proof-card workflow-proof">
+      <span>Band layer</span>
+      <strong>Workflow substrate</strong>
+      <p>Handoffs, WorkerResults, and <code>ASAP-CORE-EXECUTED</code> markers remain visible in the room record.</p>
     </article>
-    <article class="proof-card">
+    <article class="proof-card evidence-proof">
       <span>Evidence layer</span>
-      <strong>Governed ScanIntent/nmap</strong>
-      <p>nmap enters only through Evidence AgentCore and becomes EvidenceCards.</p>
+      <strong>Governed observations</strong>
+      <p>Scan context enters through Evidence AgentCore and becomes EvidenceCards, not raw findings.</p>
     </article>
-    <article class="proof-card">
+    <article class="proof-card review-proof">
       <span>Review layer</span>
-      <strong>Adversarial adjudication</strong>
-      <p>Candidate findings are challenged by a skeptic before final ReviewDecisions.</p>
+      <strong>Adversarial decision</strong>
+      <p>Candidate claims are challenged before they can become report-eligible statements.</p>
     </article>
-    <article class="proof-card">
+    <article class="proof-card audit-proof">
       <span>Audit layer</span>
       <strong>Traceability chain</strong>
-      <p>Report claims link back to evidence, decisions, and remediation.</p>
+      <p>Report claims link back to evidence, review decisions, and remediation context.</p>
     </article>
   </section>
 
@@ -51,81 +70,106 @@
       <div id="roomList" class="room-list"></div>
       <p class="hint">Local mode reads Band REST. Static mode reads <code>data/demo-case.json</code>.</p>
 
-      <div class="mesh-panel">
-        <div class="panel-header compact">
-          <h2>Agent Mesh</h2>
-          <span class="readonly-note">Dynamic</span>
-        </div>
-        <div id="agentList" class="agent-list"></div>
+      <div class="boundary-note">
+        <span>Public boundary</span>
+        <p>Snapshot view only. No room creation, Band writes, DeepSeek calls, nmap execution, or Kali tooling.</p>
       </div>
     </aside>
 
     <section class="main-panel">
-      <section class="summary-grid">
-        <article class="summary-card">
+      <section class="summary-grid" aria-label="Case summary">
+        <article class="summary-card case-card">
           <span class="label">Case</span>
           <strong id="caseId">—</strong>
           <p id="caseTarget">Target: —</p>
         </article>
-        <article class="summary-card">
+        <article class="summary-card status-card">
           <span class="label">Status</span>
           <strong id="caseStatus">—</strong>
           <p id="caseStage">Stage: —</p>
         </article>
-        <article class="summary-card">
+        <article class="summary-card source-card">
           <span class="label">Source</span>
           <strong id="sourceRoom">—</strong>
           <p id="generatedAt">Generated: —</p>
         </article>
       </section>
 
+      <section class="agent-mesh-panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-kicker">Review team</p>
+            <h2>Agent Mesh</h2>
+          </div>
+          <span class="readonly-note">Leader → Evidence → Review → Remediation → Reporter</span>
+        </div>
+        <div id="agentList" class="agent-list agent-strip"></div>
+      </section>
+
+      <section class="story-panel priority-panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-kicker">Band room story</p>
+            <h2>Human-readable workflow proof</h2>
+          </div>
+          <span class="readonly-note">Parsed from transcript</span>
+        </div>
+        <div id="roomCards" class="card-flow"></div>
+      </section>
+
       <section class="timeline-panel">
         <div class="panel-header">
-          <h2>Workflow Timeline</h2>
+          <div>
+            <p class="section-kicker">Case state</p>
+            <h2>Workflow Timeline</h2>
+          </div>
           <span class="readonly-note">Read-only proof view</span>
         </div>
         <div id="timeline" class="timeline"></div>
       </section>
 
-      <section class="story-panel">
-        <div class="panel-header">
-          <h2>Room Story Cards</h2>
-          <span class="readonly-note">Human-readable parser</span>
-        </div>
-        <div id="roomCards" class="card-flow"></div>
-      </section>
-
       <section class="details-grid">
-        <article class="detail-card">
+        <article class="detail-card evidence-detail">
           <h3>Evidence Cards</h3>
+          <p class="detail-intro">Observations only; not vulnerability claims until Review decides.</p>
           <div id="evidenceList" class="stack"></div>
         </article>
-        <article class="detail-card">
+        <article class="detail-card review-detail">
           <h3>Review Decisions</h3>
+          <p class="detail-intro">Candidate claims are challenged before report eligibility.</p>
           <div id="reviewList" class="stack"></div>
         </article>
-        <article class="detail-card">
+        <article class="detail-card remediation-detail">
           <h3>Remediation Plan</h3>
+          <p class="detail-intro">Advisory next steps only; no automatic patching.</p>
           <div id="remediationList" class="stack"></div>
         </article>
-        <article class="detail-card">
+        <article class="detail-card report-detail">
           <h3>Report Claims</h3>
+          <p class="detail-intro">Only reviewed, traceable claims enter the report.</p>
           <div id="reportList" class="stack"></div>
         </article>
       </section>
 
       <section class="trace-panel">
         <div class="panel-header">
-          <h2>Evidence → Review → Remediation → Report Traceability</h2>
+          <div>
+            <p class="section-kicker">Audit chain</p>
+            <h2>Evidence → Review → Remediation → Report Traceability</h2>
+          </div>
         </div>
         <div id="traceability" class="traceability"></div>
       </section>
 
-      <section class="transcript-panel">
+      <section class="transcript-panel compact-proof">
         <div class="panel-header">
-          <h2>Band Transcript / ASAP/1 Proof</h2>
-          <button id="toggleRaw" type="button">Toggle raw text</button>
+          <div>
+            <p class="section-kicker">Raw proof</p>
+            <h2>Band Transcript / ASAP/1 Proof</h2>
+          </div>
+          <button id="toggleRaw" type="button">Show raw text</button>
         </div>
+        <p class="detail-intro">Protocol blocks stay visible for machine audit; raw message text is hidden by default for a clean human review surface.</p>
         <div id="transcript" class="transcript"></div>
       </section>
     </section>
@@ -135,6 +179,8 @@
     <strong>Safety boundary:</strong> public demos should use static snapshots only. The local dashboard is read-only and cannot create rooms, send messages, start cases, call DeepSeek, run nmap, or invoke security tools.
   </footer>
 
+  <script src="ui-config.js"></script>
+  <script src="ui-shell.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

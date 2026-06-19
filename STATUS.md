@@ -1,9 +1,9 @@
 # STATUS.md — bandai / ASAP 当前状态
 
-> Last updated: 2026-06-19  
-> Project: ASAP — Band-Native Security Review Mesh  
-> Hackathon: Band of Agents, Track 3: Regulated & High-Stakes Workflows  
-> Deadline: 2026-06-19  
+> Last updated: 2026-06-19
+> Project: ASAP — Agentic Security Assurance Protocol / Band-Native Security Review Mesh
+> Hackathon: Band of Agents, Track 3: Regulated & High-Stakes Workflows
+> Deadline: 2026-06-19
 > Current phase: submission packaging / demo readiness
 
 ---
@@ -39,6 +39,7 @@ Current emphasis:
 - Evidence rigor prevents scanner overclaims.
 - Public demo URL should be static for safety and cost control.
 - Remaining work should package and explain the product; avoid broad architecture rewrites.
+- Final public surface now uses rendered HTML pages with a shared topbar (Home / Introduction / Demo / Live Dashboard / Operator Room): `index.html` (root redirector), `demo/index.html` (landing), `introduction.html` (renders `README.md` via vendored marked.min.js), `dashboard/index.html?static=1` (Demo / static Case Review Console), `dashboard/index.html` (Live Dashboard, gated), `dashboard/live-dashboard.html` (Live Dashboard gate), `dashboard/operator-room.html` (Operator Room gate), and `dashboard/chatroom.html` (Plan B local chatroom, gated, now with topbar + theme toggle).
 
 ---
 
@@ -55,8 +56,8 @@ Current emphasis:
 | Band transport | ✅ Done | 5-agent mesh can connect through Band |
 | Band codec | ✅ Done | ASAP/1 fenced JSON round-trip |
 | Unit tests | ✅ 35/35 known passing | Mock and LLM-compatible code path exist; parser/governed scanner/report tests included |
-| Case Review Console | ✅ Basic version | `dashboard/` local read-only Band REST + static snapshot frontend; story-card rendering and agent roster exist; remaining work is visual simplification and final snapshot |
-| Static public wrapper | ✅ Basic version | `demo/index.html` links to static Case Review Console and safety narrative; can be polished, not rebuilt |
+| Case Review Console | ✅ Submission-ready UI pass | `dashboard/index.html?static=1` renders the static Case Review Console with Linear/Carbon-inspired minimal enterprise security styling, theme toggle, Agent Mesh, room story, evidence/review panels, traceability, and protocol proof. |
+| Static public wrapper | ✅ Submission-ready UI pass | Root `index.html` redirects to `demo/index.html`; `demo/index.html` is the public landing page; `introduction.html` renders `README.md` via vendored `dashboard/vendor/marked.min.js`; `dashboard/operator-room.html` and `dashboard/live-dashboard.html` are safe disabled-state gates. |
 | ScanIntent MVP | ✅ Done | Natural language → structured ScanIntent → deterministic safe nmap profile |
 | Governed nmap Evidence capability | ✅ Basic version | Loaded through Evidence AgentCore, not raw Band/Kali/frontend tool exposure; supports `ultra_fast`, `fast`, and `standard`; default dry-run/mock; real execution via local `nmap` or Kali/MCP HTTP plus `ASAP_ENABLE_NMAP_EXECUTION=1`; RFC1918 targets only; parsed observations become EvidenceCards |
 | Review adversarial architecture | ✅ Basic version | Single Band role with candidate evaluator → skeptic critic → final adjudicator behind SafetyPolicy validation |
@@ -66,8 +67,9 @@ Current emphasis:
 | Case Review Console snapshot | ⏳ Submission-critical | Refresh `dashboard/data/demo-case.json` from the final clean room |
 | Submission package | ⏳ TODO | Video, static page polish, public repo readiness, final checklist |
 | Agent Extension Kit | ✅ Basic version | `asap/extension_kit/SKILL.md` + `python -m asap.scaffold_agent` standardize new specialist scaffolding, prompts, tests, and manifest/routes snippets without Leader rewrites |
-| Plan B local chatroom | ✅ Basic version | `dashboard/chatroom.html` + localhost-only `/api/local-chat/*` endpoints let us select loaded agent roles, run local ASAP AgentCore sessions, and load them in the existing Case Review Console via `index.html?local=<session_id>` |
-| UI/design pass | ◇ Optional polish | Use `external/awesome-design-md` / `external/open-design` only as design guidance; preserve existing dashboard data logic |
+| Plan B local chatroom / Operator Room | ✅ Private-only gated surface | `dashboard/chatroom.html` (now with full topbar + theme toggle) remains localhost/private. Public nav routes to `dashboard/operator-room.html` gate unless `dashboard/ui-config.js` sets `showRealChatroomEntry: true`. |
+| Live Dashboard nav entry | ✅ Private-only gated surface | New top-level nav item that routes real Band rooms through the existing Case Review Console. Public nav routes to `dashboard/live-dashboard.html` gate unless `dashboard/ui-config.js` sets `showLiveDashboardEntry: true`. The target is `dashboard/index.html` (no params) served by `dashboard/server.py`, which now reads from `PROJECT_ROOT` under a strict allowlist. |
+| UI/design pass | ✅ Done for submission | Visual contract updated in `DESIGN.md`: Linear as primary reference, IBM/Carbon for enterprise rigor, HashiCorp for infra-tool feel; no runtime dependency added. |
 
 ---
 
@@ -201,6 +203,21 @@ ASAP_LLM_MODE=mock ASAP_TOOL_MODE=http ASAP_ENABLE_NMAP_EXECUTION=1 PYTHONPATH=/
 # Dashboard snapshot refresh; read-only Band REST
 PYTHONPATH=/home/kali/pro1/bandai .venv/bin/python dashboard/refresh_snapshot.py --list-rooms
 PYTHONPATH=/home/kali/pro1/bandai .venv/bin/python dashboard/refresh_snapshot.py --chat-id <room_id> --out dashboard/data/demo-case.json
+
+# Static submission surface, from bandai/ root
+python3 -m http.server 8766
+# Open:
+# http://127.0.0.1:8766/                              # auto-redirects to demo/index.html
+# http://127.0.0.1:8766/introduction.html             # rendered README.md
+# http://127.0.0.1:8766/dashboard/index.html?static=1 # static Demo
+# http://127.0.0.1:8766/dashboard/live-dashboard.html # Live Dashboard gate (safe)
+# http://127.0.0.1:8766/dashboard/operator-room.html  # Operator Room gate (safe)
+
+# Live (private) surface served by dashboard server
+PYTHONPATH=/home/kali/pro1/bandai .venv/bin/python dashboard/server.py --port 8765
+# After flipping showLiveDashboardEntry / showRealChatroomEntry to true in dashboard/ui-config.js:
+# http://127.0.0.1:8765/dashboard/index.html          # Live Dashboard — real Band rooms in sidebar
+# http://127.0.0.1:8765/dashboard/chatroom.html       # Plan B local chatroom
 ```
 
 Band / dashboard commands are in `README.md`. Use them only when preparing or recording the demo.

@@ -4,6 +4,8 @@ const state = {
   agents: [],
   snapshot: null,
   showRaw: false,
+  activeRoomId: null,
+  autoRefreshTimer: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -60,9 +62,10 @@ async function boot() {
       throw new Error('Band credentials are not configured');
     }
     state.mode = 'local';
-    setMode('LOCAL READ-ONLY MODE', 'Reads Band transcript through localhost. No write operations are exposed.', 'safe');
+    setMode('LIVE READ-ONLY MODE', 'Auto-refreshes Band transcript through localhost. No write operations are exposed.', 'safe');
     await loadAgents({ local: true });
     await loadRooms();
+    startAutoRefresh(() => loadRooms({ keepActive: true, quiet: true }), 3500);
   } catch (error) {
     console.warn('Falling back to static snapshot:', error);
     await loadStaticSnapshot();
@@ -81,12 +84,14 @@ async function loadStaticSnapshot() {
 
 async function loadLocalSnapshot(sessionId) {
   state.mode = 'local-chatroom';
-  setMode('PLAN B LOCAL CHATROOM SNAPSHOT', 'Loads a localhost-only Plan B session through the same Case Review Console parser.', 'static');
+  setMode('OPERATOR ROOM SNAPSHOT', 'Auto-refreshes a localhost-only Operator Room session through the same Case Review Console parser.', 'static');
   const snapshot = await fetchJson(`/api/local-chat/sessions/${encodeURIComponent(sessionId)}/snapshot`);
   await loadAgents({ local: true });
   state.rooms = [snapshotToRoom(snapshot)];
+  state.activeRoomId = snapshot.source?.chat_id || `local:${sessionId}`;
   renderRooms();
   renderSnapshot(snapshot);
+  startAutoRefresh(() => loadLocalSnapshot(sessionId), 1800);
 }
 
 async function loadAgents({ local }) {
@@ -100,14 +105,19 @@ async function loadAgents({ local }) {
   renderAgents();
 }
 
-async function loadRooms() {
-  $('roomList').innerHTML = '<div class="loading">Loading Band rooms...</div>';
+async function loadRooms({ keepActive = false, quiet = false } = {}) {
+  if (!quiet) {
+    $('roomList').innerHTML = '<div class="loading">Loading Band rooms...</div>';
+  }
   try {
     const payload = await fetchJson('/api/rooms?page_size=30');
     state.rooms = payload.rooms || [];
     renderRooms();
     if (state.rooms.length) {
-      await loadRoom(state.rooms[0].id);
+      const roomId = keepActive && state.activeRoomId
+        ? state.activeRoomId
+        : state.rooms[0].id;
+      await loadRoom(roomId, { quiet });
     } else {
       $('roomList').innerHTML = '<div class="empty">No rooms visible to the dashboard reader agent.</div>';
     }
@@ -116,13 +126,16 @@ async function loadRooms() {
   }
 }
 
-async function loadRoom(chatId) {
+async function loadRoom(chatId, { quiet = false } = {}) {
   if (state.mode === 'static') {
     renderSnapshot(state.snapshot);
     return;
   }
+  state.activeRoomId = chatId;
   setActiveRoom(chatId);
-  renderLoadingSnapshot(chatId);
+  if (!quiet) {
+    renderLoadingSnapshot(chatId);
+  }
   try {
     const snapshot = await fetchJson(`/api/rooms/${encodeURIComponent(chatId)}?page_size=150`);
     renderSnapshot(snapshot);
@@ -135,6 +148,15 @@ function setMode(label, text, kind) {
   $('modeBadge').textContent = label;
   $('modeBadge').className = `badge ${kind}`;
   $('modeText').textContent = text;
+}
+
+function startAutoRefresh(callback, intervalMs = 3500) {
+  if (state.autoRefreshTimer) {
+    window.clearInterval(state.autoRefreshTimer);
+  }
+  state.autoRefreshTimer = window.setInterval(() => {
+    callback().catch((error) => console.warn('Auto-refresh failed:', error));
+  }, intervalMs);
 }
 
 function snapshotToRoom(snapshot) {
@@ -164,6 +186,15 @@ function renderRooms() {
   });
 }
 
+function agentRoleClass(agent) {
+  const value = `${agent.agent_class || ''} ${agent.manifest_agent_class || ''} ${agent.name || ''}`.toLowerCase();
+  if (value.includes('evidence')) return 'agent-evidence';
+  if (value.includes('review') || value.includes('risk')) return 'agent-review';
+  if (value.includes('remediation') || value.includes('action')) return 'agent-remediation';
+  if (value.includes('report') || value.includes('delivery')) return 'agent-reporting';
+  return 'agent-leader';
+}
+
 function renderAgents() {
   const list = $('agentList');
   if (!list) return;
@@ -172,12 +203,12 @@ function renderAgents() {
     return;
   }
   list.innerHTML = state.agents.map((agent) => `
-    <article class="agent-card ${agent.configured === false ? 'unconfigured' : ''}">
+    <article class="agent-card ${agentRoleClass(agent)} ${agent.configured === false ? 'unconfigured' : ''}">
       <span class="agent-handle">${escapeHtml(agent.handle || agent.name)}</span>
       <strong>${escapeHtml(titleCase(agent.agent_class || agent.manifest_agent_class || agent.name))}</strong>
       <p>${escapeHtml(agent.description || agent.name || '')}</p>
       <div class="agent-capabilities">
-        ${(agent.capabilities || []).slice(0, 5).map((cap) => `<span class="tag">${escapeHtml(cap.name || cap)}</span>`).join('')}
+        ${(agent.capabilities || []).slice(0, 3).map((cap) => `<span class="tag">${escapeHtml(cap.name || cap)}</span>`).join('')}
       </div>
     </article>
   `).join('');
@@ -373,8 +404,12 @@ function renderTranscript(items) {
 }
 
 $('refreshRooms').addEventListener('click', () => {
+  const params = new URLSearchParams(window.location.search);
+  const localSession = params.get('local');
   if (state.mode === 'local') {
     loadRooms();
+  } else if (localSession) {
+    loadLocalSnapshot(localSession);
   } else {
     loadStaticSnapshot();
   }
@@ -382,6 +417,7 @@ $('refreshRooms').addEventListener('click', () => {
 
 $('toggleRaw').addEventListener('click', () => {
   state.showRaw = !state.showRaw;
+  $('toggleRaw').textContent = state.showRaw ? 'Hide raw text' : 'Show raw text';
   renderTranscript(state.snapshot?.transcript || []);
 });
 

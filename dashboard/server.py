@@ -12,6 +12,7 @@ import argparse
 import asyncio
 import json
 import mimetypes
+import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -181,8 +182,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
     def _handle_local_chat_message(self, session_id: str) -> None:
         payload = self._read_json_body()
         content = str(payload.get("content") or "")
-        session = asyncio.run(self.server.local_chat.append_human_message(session_id, content))
-        self._send_json(HTTPStatus.OK, {"session": session, "snapshot": self.server.local_chat.snapshot_from_session(session), "mode": "local_chatroom"})
+        session = self.server.local_chat.append_human_message_only(session_id, content)
+        threading.Thread(
+            target=self._complete_local_chat_route,
+            args=(session_id, content),
+            daemon=True,
+        ).start()
+        self._send_json(HTTPStatus.ACCEPTED, {"session": session, "snapshot": self.server.local_chat.snapshot_from_session(session), "mode": "local_chatroom", "processing": True})
+
+    def _complete_local_chat_route(self, session_id: str, content: str) -> None:
+        asyncio.run(self.server.local_chat.complete_agent_route(session_id, content))
 
     def _handle_rooms(self, query: dict[str, list[str]]) -> None:
         page_size = _int_param(query, "page_size", 20)
@@ -221,20 +230,46 @@ class DashboardHandler(BaseHTTPRequestHandler):
         else:
             self._send_json(HTTPStatus.OK, payload)
 
+    _STATIC_ALLOWED_FILES = frozenset({"index.html", "introduction.html", "README.md"})
+    _STATIC_ALLOWED_PREFIXES = ("dashboard/", "demo/", "submission/")
+
     def _serve_static(self, path: str) -> None:
         if path in {"", "/"}:
             path = "/index.html"
         relative = path.lstrip("/")
-        candidate = (DASHBOARD_ROOT / relative).resolve()
-        if not str(candidate).startswith(str(DASHBOARD_ROOT.resolve())) or not candidate.is_file():
+        if any(part.startswith(".") for part in relative.split("/") if part):
             self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
             return
+        if relative.endswith(".py"):
+            self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+            return
+        allowed = (
+            relative in self._STATIC_ALLOWED_FILES
+            or any(relative.startswith(prefix) for prefix in self._STATIC_ALLOWED_PREFIXES)
+        )
+        if not allowed:
+            self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+            return
+        candidate = (PROJECT_ROOT / relative).resolve()
+        project_root = PROJECT_ROOT.resolve()
+        try:
+            candidate.relative_to(project_root)
+        except ValueError:
+            self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+            return
+        if not candidate.is_file():
+            self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+            return
+        self._write_file(candidate)
+
+    def _write_file(self, candidate: Path) -> None:
         content = candidate.read_bytes()
         mime_type = mimetypes.guess_type(candidate.name)[0] or "application/octet-stream"
         if candidate.suffix == ".js":
             mime_type = "text/javascript"
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", f"{mime_type}; charset=utf-8" if mime_type.startswith("text/") else mime_type)
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(content)))
         self.end_headers()
         self.wfile.write(content)

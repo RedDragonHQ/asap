@@ -1,7 +1,7 @@
 # ASAP Submission Plan — Product Demo, Video, and Public Surface
 
-> Project: ASAP — Band-Native Security Review Mesh  
-> Hackathon: Band of Agents / Track 3: Regulated & High-Stakes Workflows  
+> Project: ASAP — Agentic Security Assurance Protocol / Band-Native Security Review Mesh
+> Hackathon: Band of Agents / Track 3: Regulated & High-Stakes Workflows
 > Decision date: 2026-06-17
 
 ---
@@ -86,13 +86,17 @@ This is appropriate for a regulated/high-stakes security workflow because:
 - it prevents unauthenticated users from triggering security workflows;
 - it keeps the demo focused on governance and auditability, not open-ended public scanning.
 
-The real frontend product surface is the Case Review Console under `bandai/dashboard/`. If the hackathon platform needs a top-level public URL, use a thin static wrapper at:
+The real frontend product surface is the Case Review Console under `bandai/dashboard/`. The final static submission surface is:
 
 ```text
-bandai/demo/index.html
+bandai/index.html                  # redirects to demo/index.html
+bandai/demo/index.html             # public landing / cover-friendly page
+bandai/introduction.html           # rendered product + architecture explanation
+bandai/dashboard/index.html?static=1
+bandai/dashboard/operator-room.html # safe disabled-state Operator Room
 ```
 
-That wrapper should point to the static Case Review Console snapshot rather than duplicate the frontend or expose a live scanner.
+That wrapper should point to the static Case Review Console snapshot rather than duplicate the frontend or expose a live scanner. Do not link public nav directly to raw Markdown; use rendered HTML pages.
 
 Minimum contents:
 
@@ -267,6 +271,32 @@ Polish target:
 ---
 
 ## 7. Submission checklist
+
+### Basic information copy
+
+Recommended title:
+
+```text
+ASAP: Agentic Security Assurance Protocol
+```
+
+Recommended short description:
+
+```text
+ASAP is an Agentic Security Assurance Protocol that turns Band rooms into governed enterprise security reviews with evidence, adversarial review, advisory remediation, and traceable reporting.
+```
+
+### Media artifacts
+
+Recommended local artifacts:
+
+```text
+submission/cover.html          # browser-rendered cover image source
+submission/slides.html         # browser-rendered pitch deck source
+submission/asap-pitch-deck.pdf # exported slide presentation
+```
+
+Cover direction: 16:9, near-black Linear-style surface, title + full name + protocol chain. Slide deck should stay short and explain: problem, solution, Band workflow, protocol rigor, multiple agent architectures, safety boundary, final demo.
 
 Required submission artifacts:
 

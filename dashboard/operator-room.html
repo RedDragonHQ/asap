@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ASAP — Operator Room</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .gate-shell { max-width: 900px; margin: 0 auto; padding: 76px 32px 42px; }
+    .gate-panel { border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface-1); padding: 24px; }
+    .gate-panel h1 { font-size: clamp(36px, 6vw, 68px); }
+    .gate-panel p { color: var(--ink-subtle); line-height: 1.6; }
+    .gate-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .gate-actions a { border: 1px solid var(--hairline-strong); border-radius: 8px; color: var(--ink); background: var(--surface-2); padding: 9px 14px; text-decoration: none; font-size: 14px; }
+    .gate-actions a.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .config-note { border-top: 1px solid var(--hairline); margin-top: 22px; padding-top: 16px; }
+  </style>
+</head>
+<body>
+  <nav class="topbar" aria-label="ASAP navigation">
+    <a class="brand" href="../index.html">ASAP · Agentic Security Assurance Protocol</a>
+    <div class="topbar-links">
+      <a href="../index.html">Home</a>
+      <a href="../introduction.html">Introduction</a>
+      <a href="index.html?static=1">Demo</a>
+      <a href="live-dashboard.html" data-live-dashboard-entry data-real-href="index.html" data-disabled-href="live-dashboard.html">Live Dashboard</a>
+      <a href="operator-room.html" aria-current="page" data-real-chatroom-entry data-real-href="chatroom.html" data-disabled-href="operator-room.html">Operator Room</a>
+    </div>
+    <button id="themeToggle" class="theme-toggle" type="button">Light</button>
+  </nav>
+
+  <main class="gate-shell">
+    <section class="gate-panel">
+      <p class="eyebrow">Private operator surface</p>
+      <h1>Operator Room is not open in public demo mode.</h1>
+      <p>The live/local chatroom is a private recording and operator aid. It can run local ASAP AgentCore sessions, so it is intentionally hidden behind configuration for public static demos.</p>
+      <p>This page is safe to show: no Band writes, no DeepSeek calls, no nmap execution, no Kali tooling, and no live agent trigger.</p>
+      <div class="gate-actions">
+        <a class="primary" href="index.html?static=1">Open static Case Review Console</a>
+        <a href="../introduction.html">Read introduction</a>
+      </div>
+      <div class="config-note">
+        <p>Private operator use: set <code>showRealChatroomEntry: true</code> in <code>dashboard/ui-config.js</code>. Keep it <code>false</code> for public/demo submissions.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="ui-config.js"></script>
+  <script src="ui-shell.js"></script>
+</body>
+</html>

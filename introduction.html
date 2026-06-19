@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ASAP — Introduction</title>
+  <link rel="stylesheet" href="dashboard/style.css" />
+  <style>
+    .md-shell { max-width: 920px; margin: 0 auto; padding: 56px 32px 64px; color: var(--ink); }
+    .md-shell .md-meta { color: var(--ink-subtle); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; margin-bottom: 14px; }
+    .md-shell .md-body { color: var(--ink-muted); font-size: 16px; line-height: 1.72; letter-spacing: -.01em; }
+    .md-shell .md-body h1 { color: var(--ink); font-size: clamp(36px, 5vw, 56px); line-height: 1.06; letter-spacing: -.05em; margin: 0 0 28px; font-weight: 600; }
+    .md-shell .md-body h2 { color: var(--ink); font-size: 28px; line-height: 1.12; letter-spacing: -.035em; margin: 44px 0 14px; font-weight: 600; border-top: 1px solid var(--hairline); padding-top: 32px; }
+    .md-shell .md-body h2:first-of-type { border-top: 0; padding-top: 0; }
+    .md-shell .md-body h3 { color: var(--ink); font-size: 21px; line-height: 1.2; letter-spacing: -.028em; margin: 28px 0 10px; font-weight: 600; }
+    .md-shell .md-body h4 { color: var(--ink); font-size: 17px; margin: 22px 0 8px; font-weight: 600; }
+    .md-shell .md-body p { margin: 0 0 14px; }
+    .md-shell .md-body ul, .md-shell .md-body ol { margin: 0 0 16px; padding-left: 26px; }
+    .md-shell .md-body li { margin: 6px 0; }
+    .md-shell .md-body code { background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 4px; padding: 1px 6px; font-size: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .md-shell .md-body pre { background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 8px; padding: 16px 18px; overflow-x: auto; font-size: 13px; line-height: 1.55; margin: 0 0 18px; }
+    .md-shell .md-body pre code { background: transparent; border: 0; padding: 0; font-size: inherit; }
+    .md-shell .md-body blockquote { border-left: 2px solid var(--accent); padding: 4px 0 4px 16px; margin: 0 0 16px; color: var(--ink-subtle); }
+    .md-shell .md-body a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+    .md-shell .md-body a:hover { border-bottom-color: var(--accent); }
+    .md-shell .md-body table { border-collapse: collapse; margin: 0 0 18px; width: 100%; font-size: 14px; }
+    .md-shell .md-body th, .md-shell .md-body td { border: 1px solid var(--hairline); padding: 8px 12px; text-align: left; }
+    .md-shell .md-body th { background: var(--surface-1); color: var(--ink); }
+    .md-shell .md-body hr { border: 0; border-top: 1px solid var(--hairline); margin: 32px 0; }
+    .md-shell .md-error { color: #ffb4b4; padding: 18px; border: 1px solid #5b1f1f; border-radius: 8px; background: #1a0d0d; }
+  </style>
+</head>
+<body>
+  <nav class="topbar" aria-label="ASAP navigation">
+    <a class="brand" href="index.html">ASAP · Agentic Security Assurance Protocol</a>
+    <div class="topbar-links">
+      <a href="index.html">Home</a>
+      <a href="introduction.html" aria-current="page">Introduction</a>
+      <a href="dashboard/index.html?static=1">Demo</a>
+      <a href="dashboard/live-dashboard.html" data-live-dashboard-entry data-real-href="dashboard/index.html" data-disabled-href="dashboard/live-dashboard.html">Live Dashboard</a>
+      <a href="dashboard/operator-room.html" data-real-chatroom-entry data-real-href="dashboard/chatroom.html" data-disabled-href="dashboard/operator-room.html">Operator Room</a>
+    </div>
+    <button id="themeToggle" class="theme-toggle" type="button">Light</button>
+  </nav>
+
+  <main class="md-shell">
+    <p class="md-meta">Rendered from <code>README.md</code></p>
+    <article id="readme-target" class="md-body">
+      <p>Loading README.md...</p>
+    </article>
+  </main>
+
+  <script src="dashboard/vendor/marked.min.js"></script>
+  <script>
+    (async () => {
+      const target = document.getElementById('readme-target');
+      try {
+        const response = await fetch('README.md', { cache: 'no-store' });
+        if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+        const md = await response.text();
+        if (window.marked) {
+          window.marked.setOptions({ gfm: true, breaks: false });
+          target.innerHTML = window.marked.parse(md);
+        } else {
+          target.innerHTML = `<pre>${md.replace(/[&<>]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</pre>`;
+        }
+      } catch (error) {
+        target.innerHTML = `<div class="md-error">Could not load README.md: ${error.message}</div>`;
+      }
+    })();
+  </script>
+  <script src="dashboard/ui-config.js"></script>
+  <script src="dashboard/ui-shell.js"></script>
+</body>
+</html>

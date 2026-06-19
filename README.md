@@ -1,8 +1,10 @@
-# ASAP — Band-Native Security Review Mesh
+# ASAP — Agentic Security Assurance Protocol
 
+> **ASAP = Agentic Security Assurance Protocol.**
+>
 > **Standalone security agents are useful. Band makes them collaborative, governed, and auditable.**
 
-ASAP is a leader-governed, peer-capable agent mesh for enterprise security review. Five pluggable agent classes collaborate through Band: task routing, peer clarification, approval escalation, shared room context, and audit trail.
+ASAP is a leader-governed, peer-capable agent mesh for enterprise security review. Five pluggable agent classes collaborate through Band: task routing, peer clarification, approval escalation, shared room context, and audit trail. It is intentionally narrow: a serious enterprise security assurance workflow, not a public vulnerability scanner or autonomous pentest replacement.
 
 ## How it works
 
@@ -22,13 +24,13 @@ Worker agents call DeepSeek for real analytical work. The online Leader uses a l
 
 ASAP defines **capability classes**, not a fixed linear pipeline. The demo instantiates one representative implementation per class; future deployments can swap, duplicate, or specialize them through the manifest and router.
 
-| Class | Representative implementation | Owns | LLM / intelligence boundary | Deterministic / protocol boundary | Must not do |
-|---|---|---|---|---|---|
-| **Leader / Case Governor** | `agents/leader/case_governor.py` | Case state, scope, routing, approval gates, deterministic closeout | Locked LLM parses human `start_case` intent and target/scope at the Band entry boundary only | AgentCore validates scope/policy, routes `AgentTask`s, handles approvals, emits ASAP/1 output, and summarizes completed reporter output | Perform evidence analysis, review risk, plan fixes, write reports, hand-write ASAP/1 JSON, or bypass typed tasks/approval gates |
-| **Evidence / Data Collection** | `agents/evidence/kali_external_scanner.py` | Scoped observations as `EvidenceCard`s, including governed nmap observations | DeepSeek analyzes target context and governed tool/ScanIntent context; ScanIntent LLM output is non-executable | Policy/compiler validates scan intent; optional governed nmap XML execution maps parsed observations into EvidenceCards; raw `nmap` flags are not exposed | Claim vulnerabilities, infer exploitability, execute public/aggressive scans, or accept raw nmap flags |
-| **Review / Decision** | `agents/review/evidence_sufficiency_reviewer.py` | `FindingDossier`, `ReviewDecision`, risk decision | DeepSeek runs layered candidate evaluation, skeptic critique, and final adjudication | Protocol enforces evidence IDs, outcomes, confidence, and report eligibility | Treat observations as confirmed findings without sufficient evidence |
-| **Remediation / Action Planning** | `agents/remediation/remediation_advisor.py` | Advisory `RemediationPlan` and validation steps | DeepSeek plans context-specific fixes or verification tasks from reviewed findings | Protocol marks actions advisory; future execution hooks stay approval-gated | Auto-patch, execute changes, or create fix plans for unconfirmed findings |
-| **Reporting / Delivery** | `agents/reporting/compliance_reporter.py` | Audit-ready report narrative and deliverable | DeepSeek writes executive summary, finding narratives, and remediation commentary | Deterministic code owns report claims, IDs, evidence links, traceability, and file assembly | Invent claims, IDs, evidence links, or traceability chains |
+| Class                             | Representative implementation                    | Owns                                                                         | LLM / intelligence boundary                                                                                    | Deterministic / protocol boundary                                                                                                                         | Must not do                                                                                                                     |
+| --------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Leader / Case Governor**        | `agents/leader/case_governor.py`                 | Case state, scope, routing, approval gates, deterministic closeout           | Locked LLM parses human `start_case` intent and target/scope at the Band entry boundary only                   | AgentCore validates scope/policy, routes `AgentTask`s, handles approvals, emits ASAP/1 output, and summarizes completed reporter output                   | Perform evidence analysis, review risk, plan fixes, write reports, hand-write ASAP/1 JSON, or bypass typed tasks/approval gates |
+| **Evidence / Data Collection**    | `agents/evidence/kali_external_scanner.py`       | Scoped observations as `EvidenceCard`s, including governed nmap observations | DeepSeek analyzes target context and governed tool/ScanIntent context; ScanIntent LLM output is non-executable | Policy/compiler validates scan intent; optional governed nmap XML execution maps parsed observations into EvidenceCards; raw `nmap` flags are not exposed | Claim vulnerabilities, infer exploitability, execute public/aggressive scans, or accept raw nmap flags                          |
+| **Review / Decision**             | `agents/review/evidence_sufficiency_reviewer.py` | `FindingDossier`, `ReviewDecision`, risk decision                            | DeepSeek runs layered candidate evaluation, skeptic critique, and final adjudication                           | Protocol enforces evidence IDs, outcomes, confidence, and report eligibility                                                                              | Treat observations as confirmed findings without sufficient evidence                                                            |
+| **Remediation / Action Planning** | `agents/remediation/remediation_advisor.py`      | Advisory `RemediationPlan` and validation steps                              | DeepSeek plans context-specific fixes or verification tasks from reviewed findings                             | Protocol marks actions advisory; future execution hooks stay approval-gated                                                                               | Auto-patch, execute changes, or create fix plans for unconfirmed findings                                                       |
+| **Reporting / Delivery**          | `agents/reporting/compliance_reporter.py`        | Audit-ready report narrative and deliverable                                 | DeepSeek writes executive summary, finding narratives, and remediation commentary                              | Deterministic code owns report claims, IDs, evidence links, traceability, and file assembly                                                               | Invent claims, IDs, evidence links, or traceability chains                                                                      |
 
 Current LLM status: all five representative agents are configured for DeepSeek in the manifest. Four worker AgentCores call `asap/core/llm.py` directly; Leader's AgentCore is deterministic, while the online Band Leader uses a locked LLM shell only for the human entry boundary.
 
@@ -196,14 +198,43 @@ Band agents are External / Remote Agents connected via WebSocket. Three layers:
 ASAP includes a Case Review Console in `dashboard/` for showing Band-native workflow state as a product surface. The console reads room messages, decodes ASAP/1 blocks, and turns AgentTasks, EvidenceCards, ReviewDecisions, remediation plans, report claims, and Leader closeout into human-readable cards so viewers do not need to read raw JSON:
 
 ```bash
-# Local private dashboard: read-only Band REST plus localhost-only Plan B chatroom
+# Local private dashboard server: read-only Band REST plus localhost-only Plan B chatroom.
+# Serves the whole bandai/ surface (Home, Introduction, Demo, Live Dashboard, Operator Room)
+# behind a strict allowlist; .env, .git, asap/, archive/ are blocked.
 PYTHONPATH=/home/kali/pro1/bandai .venv/bin/python dashboard/server.py --port 8765
 
-# Static demo mode: safe for public/demo pages, reads dashboard/data/demo-case.json only
-cd dashboard && python3 -m http.server 8765
+# Static-only mode: safe for public/demo pages, no Band reads at all.
+cd /home/kali/pro1/bandai && python3 -m http.server 8766
 ```
 
-Open `http://127.0.0.1:8765/` for the Case Review Console. Open `http://127.0.0.1:8765/chatroom.html` for the private Plan B local chatroom. Plan B can select loaded ASAP roles, run local AgentCore sessions, and load them back into the console with `index.html?local=<session_id>`. Public demos should use the static snapshot mode, not the live localhost Band reader or Plan B write endpoints.
+Open `http://127.0.0.1:8765/` to land on the public home page; navigate via the topbar. Public demos should use the static `http.server` mode (no Band reads, no Plan B writes); the dashboard server is for private/local recording.
+
+Public surface URLs (same paths under either server):
+
+- `/` and `/index.html` — root redirector to the public landing page.
+- `/demo/index.html` — public landing / cover-friendly page (`Home`).
+- `/introduction.html` — renders the project `README.md` via `dashboard/vendor/marked.min.js`.
+- `/dashboard/index.html?static=1` — static Case Review Console reading `dashboard/data/demo-case.json` (`Demo`).
+- `/dashboard/index.html` — **live** Case Review Console reading real Band rooms via localhost (`Live Dashboard`). Default-gated behind `dashboard/live-dashboard.html`.
+- `/dashboard/operator-room.html` — safe disabled-state gate for the Plan B local chatroom. Default-gated behind `dashboard/chatroom.html`.
+
+Private operator surfaces (only reachable with the gate flags flipped to `true`):
+
+- `/dashboard/chatroom.html` — Plan B local chatroom; runs ASAP AgentCore roles locally, no Band writes.
+- `/dashboard/index.html` (no params) — live Band reader, lists every visible room in the sidebar, click to load.
+
+UI runtime switches live in `dashboard/ui-config.js`:
+
+```js
+window.ASAP_UI_CONFIG = {
+  defaultTheme: 'dark',
+  enableThemeToggle: true,
+  showRealChatroomEntry: false,    // Operator Room → chatroom.html
+  showLiveDashboardEntry: false,   // Live Dashboard → dashboard/index.html (live mode)
+}
+```
+
+Keep both `false` for public/static demos. Flip to `true` only for private local recording or operator use.
 
 ## Security boundaries
 

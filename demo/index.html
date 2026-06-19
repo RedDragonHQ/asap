@@ -5,55 +5,203 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ASAP — Band-Native Security Review Mesh</title>
   <style>
-    :root { color-scheme: dark; --bg:#071019; --panel:#0d1826; --text:#e5edf7; --muted:#91a4bc; --blue:#5dd6ff; --green:#69f0ae; --border:rgba(148,163,184,.2); }
+    :root {
+      color-scheme: dark;
+      --canvas: #010102;
+      --surface-1: #0f1011;
+      --surface-2: #141516;
+      --surface-3: #18191a;
+      --hairline: #23252a;
+      --hairline-strong: #34343a;
+      --ink: #f7f8f8;
+      --ink-muted: #d0d6e0;
+      --ink-subtle: #8a8f98;
+      --accent: #5e6ad2;
+      --accent-hover: #828fff;
+      --success: #27a644;
+      --warning: #f1c21b;
+      --danger: #da1e28;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --canvas: #ffffff;
+      --surface-1: #f4f4f4;
+      --surface-2: #ffffff;
+      --surface-3: #e8e8e8;
+      --hairline: #d9d9d9;
+      --hairline-strong: #a8a8a8;
+      --ink: #161616;
+      --ink-muted: #393939;
+      --ink-subtle: #6f6f6f;
+      --accent: #0f62fe;
+      --accent-hover: #0043ce;
+      --success: #24a148;
+      --warning: #b28600;
+      --danger: #da1e28;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--text); background: radial-gradient(circle at 15% 0%, rgba(93,214,255,.16), transparent 34%), linear-gradient(135deg, #06101a, #091827 48%, #071019); }
-    main { max-width: 1080px; margin: 0 auto; padding: 56px 24px; }
-    .eyebrow { color: var(--blue); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-    h1 { max-width: 860px; margin: 10px 0 14px; font-size: clamp(38px, 7vw, 78px); line-height: .95; letter-spacing: -.05em; }
-    .subtitle { max-width: 760px; color: var(--muted); font-size: 19px; line-height: 1.6; }
-    .actions { display: flex; flex-wrap: wrap; gap: 14px; margin: 28px 0 34px; }
-    a.button { border: 1px solid var(--border); border-radius: 999px; color: var(--text); display: inline-flex; font-weight: 800; padding: 12px 18px; text-decoration: none; }
-    a.primary { background: rgba(93,214,255,.14); border-color: rgba(93,214,255,.5); }
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
-    .card { background: rgba(13,24,38,.86); border: 1px solid var(--border); border-radius: 22px; padding: 20px; }
-    .card span { color: var(--green); display: block; font-size: 11px; font-weight: 800; letter-spacing: .1em; margin-bottom: 8px; text-transform: uppercase; }
-    .card p, .safety { color: var(--muted); line-height: 1.55; }
-    code { color: #bfdbfe; }
-    .safety { border: 1px solid var(--border); border-radius: 18px; margin-top: 22px; padding: 16px; }
-    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+      letter-spacing: -0.01em;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.7), transparent 60%);
+    }
+    :root[data-theme="light"] body::before {
+      background:
+        linear-gradient(rgba(0,0,0,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,.035) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .topbar { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: 18px 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .brand { color: var(--ink); font-weight: 650; letter-spacing: -.03em; text-decoration: none; white-space: nowrap; }
+    .topbar-links { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+    .topbar-links a, .theme-toggle { border: 1px solid transparent; border-radius: 8px; color: var(--ink-subtle); background: transparent; font: inherit; font-size: 13px; padding: 7px 10px; text-decoration: none; }
+    .topbar-links a:hover, .theme-toggle:hover, .topbar-links a[aria-current="page"] { border-color: var(--hairline-strong); color: var(--ink); background: var(--surface-1); }
+    main { position: relative; max-width: 1180px; margin: 0 auto; padding: 52px 24px 42px; }
+    .eyebrow { color: var(--ink-subtle); font-size: 12px; font-weight: 600; letter-spacing: .04em; margin: 0 0 14px; text-transform: uppercase; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.2fr) 420px; gap: 28px; align-items: end; }
+    h1 { max-width: 880px; margin: 0 0 18px; font-size: clamp(44px, 7vw, 84px); font-weight: 600; line-height: 1.02; letter-spacing: -.065em; }
+    .subtitle { max-width: 760px; color: var(--ink-subtle); font-size: 18px; line-height: 1.58; margin: 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 30px 0 0; }
+    a.button { border: 1px solid var(--hairline-strong); border-radius: 8px; color: var(--ink); display: inline-flex; font-size: 14px; font-weight: 500; padding: 9px 14px; text-decoration: none; background: var(--surface-1); }
+    a.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    a.button:hover { border-color: var(--accent-hover); }
+    .case-file, .proof-row, .flow, .safety, .preview { background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 10px; box-shadow: 0 1px 0 rgba(255,255,255,.03) inset; }
+    .case-file { padding: 18px; }
+    .case-file span, .proof-row span, .flow span, .safety span, .preview span { color: var(--ink-subtle); display: block; font-size: 11px; font-weight: 600; letter-spacing: .04em; margin-bottom: 8px; text-transform: uppercase; }
+    .case-file strong { display: block; font-size: 22px; margin-bottom: 10px; letter-spacing: -.03em; }
+    .case-file p, .proof-row p, .flow p, .safety p, .preview p { color: var(--ink-subtle); line-height: 1.5; margin: 0; }
+    .preview { margin-top: 34px; padding: 14px; background: var(--surface-2); }
+    .preview-top { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--hairline); padding-bottom: 10px; margin-bottom: 10px; }
+    .preview-top code { color: var(--ink-muted); }
+    .preview-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 10px; }
+    .preview-panel { border: 1px solid var(--hairline); border-radius: 8px; background: var(--surface-1); padding: 12px; min-height: 150px; }
+    .preview-panel strong { display: block; margin-bottom: 8px; }
+    .preview-line { display: grid; grid-template-columns: 88px 1fr; gap: 8px; color: var(--ink-subtle); font-size: 13px; padding: 6px 0; border-top: 1px solid var(--hairline); }
+    .preview-line:first-of-type { border-top: 0; }
+    .proofs { display: grid; gap: 8px; margin-top: 18px; }
+    .proof-row { display: grid; grid-template-columns: 220px 1fr; gap: 18px; padding: 14px; }
+    .proof-row strong { display: block; letter-spacing: -.02em; }
+    .proof-row.band { border-left: 2px solid var(--accent); }
+    .proof-row.evidence { border-left: 2px solid var(--success); }
+    .proof-row.audit { border-left: 2px solid var(--warning); }
+    .flow { margin-top: 18px; padding: 16px; }
+    .flow-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+    .flow-row em { border: 1px solid var(--hairline); border-radius: 6px; background: var(--surface-2); color: var(--ink-muted); font-style: normal; font-size: 12px; padding: 7px 8px; text-align: center; }
+    .safety { margin-top: 18px; padding: 16px; }
+    .safety span { color: #ffe58a; }
+    code { color: var(--ink-muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    @media (max-width: 980px) { .hero, .preview-grid, .proof-row { grid-template-columns: 1fr; } .flow-row { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 720px) { .topbar { align-items: flex-start; flex-direction: column; } .topbar-links { margin-left: 0; flex-wrap: wrap; } }
+    @media (max-width: 620px) { main { padding: 42px 18px; } .flow-row { grid-template-columns: 1fr; } h1 { font-size: 42px; } }
   </style>
 </head>
 <body>
-  <main>
-    <p class="eyebrow">Band of Agents · Track 3 regulated workflows</p>
-    <h1>ASAP turns standalone security agents into a governed review team.</h1>
-    <p class="subtitle">ASAP is a Band-native, leader-governed security review mesh. A human starts a case in Band; specialist agents collect governed evidence, challenge overclaims, plan advisory remediation, and produce traceable report claims.</p>
-
-    <div class="actions">
-      <a class="button primary" href="../dashboard/index.html?static=1">Open static Case Review Console</a>
-      <a class="button" href="../README.md">Read local quickstart</a>
+  <nav class="topbar" aria-label="ASAP navigation">
+    <a class="brand" href="../index.html">ASAP · Agentic Security Assurance Protocol</a>
+    <div class="topbar-links">
+      <a href="../index.html" aria-current="page">Home</a>
+      <a href="../introduction.html">Introduction</a>
+      <a href="../dashboard/index.html?static=1">Demo</a>
+      <a href="../dashboard/live-dashboard.html" data-live-dashboard-entry data-real-href="../dashboard/index.html" data-disabled-href="../dashboard/live-dashboard.html">Live Dashboard</a>
+      <a href="../dashboard/operator-room.html" data-real-chatroom-entry data-real-href="../dashboard/chatroom.html" data-disabled-href="../dashboard/operator-room.html">Operator Room</a>
     </div>
+    <button id="themeToggle" class="theme-toggle" type="button">Light</button>
+  </nav>
 
-    <section class="grid">
-      <article class="card">
-        <span>Collaboration layer</span>
-        <h2>Band is the workflow surface</h2>
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Band of Agents · regulated enterprise workflow</p>
+        <h1>Agentic Security Assurance Protocol for enterprise review.</h1>
+        <p class="subtitle">ASAP is a Band-native review mesh for high-rigor security work: readable for humans, structured for machines, and narrow enough to be trusted in enterprise process.</p>
+        <div class="actions">
+          <a class="button primary" href="../dashboard/index.html?static=1">Open static Case Review Console</a>
+          <a class="button" href="../introduction.html">Read introduction</a>
+        </div>
+      </div>
+      <aside class="case-file">
+        <span>Positioning</span>
+        <strong>Specialized, governed, extensible.</strong>
+        <p>ASAP is not a flashy everything-agent. It is a security-process console: Leader governance, evidence rigor, adversarial review, approval boundaries, and traceable reporting.</p>
+      </aside>
+    </section>
+
+    <section class="preview" aria-label="Static console preview">
+      <div class="preview-top">
+        <span>Product surface</span>
+        <code>ASAP/1 · EvidenceCard → ReviewDecision → ReportClaim</code>
+      </div>
+      <div class="preview-grid">
+        <div class="preview-panel">
+          <strong>Case Review Console</strong>
+          <p>Band transcript becomes a clean enterprise case: who acted, which agent participated, what evidence exists, what Review decided, and what can be reported.</p>
+        </div>
+        <div class="preview-panel">
+          <div class="preview-line"><span>Mode</span><code>static snapshot</code></div>
+          <div class="preview-line"><span>Boundary</span><code>no public tools</code></div>
+          <div class="preview-line"><span>Protocol</span><code>ASAP/1 visible</code></div>
+          <div class="preview-line"><span>Output</span><code>traceable report</code></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="proofs" aria-label="ASAP product proof points">
+      <article class="proof-row band">
+        <div>
+          <span>Band layer</span>
+          <strong>Workflow substrate, not notification pipe</strong>
+        </div>
         <p>Leader, Evidence, Review, Remediation, and Reporter coordinate through Band rooms, @mentions, ASAP/1 blocks, and transcript proof.</p>
       </article>
-      <article class="card">
-        <span>Evidence layer</span>
-        <h2>Governed nmap, not raw scanning</h2>
-        <p>Scan requests become <code>ScanIntent</code>, pass deterministic policy/compiler checks, and enter the workflow only as EvidenceCards.</p>
+      <article class="proof-row evidence">
+        <div>
+          <span>Evidence layer</span>
+          <strong>Governed collection, not raw scanning</strong>
+        </div>
+        <p>Scan context becomes structured intent, passes deterministic policy, and enters the case only as EvidenceCards — observations, not vulnerability claims.</p>
       </article>
-      <article class="card">
-        <span>Review layer</span>
-        <h2>Adversarial decisioning</h2>
-        <p>Review uses candidate evaluation, skeptic critique, and final adjudication to prevent scanner/banner observations from becoming unsupported findings.</p>
+      <article class="proof-row audit">
+        <div>
+          <span>Audit layer</span>
+          <strong>Report claims must trace backward</strong>
+        </div>
+        <p>Review challenges weak claims, remediation stays advisory, and report statements link back to evidence IDs and review decisions.</p>
       </article>
     </section>
 
-    <p class="safety"><strong>Safety boundary:</strong> this public page links to a static snapshot. It cannot create Band rooms, call DeepSeek, run nmap, or invoke Kali tooling. Live workspace access is private for safety and cost control.</p>
+    <section class="flow" aria-label="ChatOps flow">
+      <span>ChatOps flow</span>
+      <p><code>@ASAP-Leader start a non-invasive security review</code> becomes a governed enterprise security case with deterministic protocol and specialist agents.</p>
+      <div class="flow-row">
+        <em>Human</em>
+        <em>Leader</em>
+        <em>Evidence</em>
+        <em>Review</em>
+        <em>Remediation</em>
+        <em>Reporter</em>
+      </div>
+    </section>
+
+    <section class="safety">
+      <span>Safety boundary</span>
+      <p>This public page links to a static snapshot. It cannot create Band rooms, call DeepSeek, run nmap, invoke Kali tooling, or trigger remediation. The constraint is intentional: ASAP optimizes for enterprise control and auditability, not broad unsupervised autonomy.</p>
+    </section>
   </main>
+  <script src="../dashboard/ui-config.js"></script>
+  <script src="../dashboard/ui-shell.js"></script>
 </body>
 </html>

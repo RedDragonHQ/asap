@@ -1,131 +1,199 @@
 # DESIGN.md — ASAP Visual Design Contract
 
-> Purpose: design guidance for `dashboard/` and `demo/` so future UI polish keeps ASAP's product narrative clear and avoids generic AI-dashboard styling.  
-> Source inspiration: `external/awesome-design-md` for the DESIGN.md format and `external/open-design` for agentic design polish workflow.  
+> Purpose: design guidance for `dashboard/` and `demo/` so final UI polish makes ASAP read as a serious enterprise security workflow tool, not a generic AI dashboard.
+> Source inspiration: `external/awesome-design-md/design-md/linear.app/DESIGN.md` as the primary visual base, plus `ibm/DESIGN.md` for Carbon-like enterprise rigor and `hashicorp/DESIGN.md` for infrastructure-tool confidence.
 > This is a visual/UI contract, not the architecture document. Architecture remains in `design.md`.
 
 ---
 
-## 1. Visual theme and atmosphere
+## 1. Visual thesis
 
-ASAP should feel like a **security review room**, not a marketing scanner toy.
+ASAP should feel like an **enterprise security workflow console built by practitioners**.
 
 Target mood:
 
-- enterprise security operations;
-- audit-ready but not bureaucratic;
-- calm, governed, and traceable;
-- dense enough for repeated operator use;
-- narrative enough for hackathon judges to understand quickly.
+- minimal security style;
+- precise, clean, and low-decoration;
+- human-readable and machine-readable at the same time;
+- high-security / high-rigor enterprise workflow;
+- extensible specialist-agent infrastructure;
+- obviously not a flashy “does everything” agent toy.
 
 Design metaphor:
 
 ```text
-case file + command center + evidence board
+Linear product console + IBM/Carbon audit structure + HashiCorp infrastructure-tool confidence
 ```
 
-The page should answer, in order:
+The interface should communicate:
 
-1. What case is this?
-2. Which agents participated?
-3. What happened in Band?
-4. What evidence was collected?
-5. What did Review decide?
-6. Which report claims are traceable?
-7. Where is the raw transcript proof?
+```text
+specialized enterprise security process tool
+not public scanner
+not autonomous pentest replacement
+not generic agent dashboard
+```
+
+A security engineer should look at the page and think: “this was made by someone who understands enterprise review workflow.”
 
 ---
 
-## 2. Color palette and roles
+## 2. Reference stack
 
-Use a restrained dark operations palette. Accent colors are semantic, not decorative.
+### Primary reference: Linear
+
+Use `external/awesome-design-md/design-md/linear.app/DESIGN.md` as the main visual base.
+
+Borrow:
+
+- near-black canvas;
+- charcoal surface ladder;
+- 1px hairline borders;
+- minimal shadow;
+- tight, refined typography;
+- scarce accent color;
+- product UI itself as the protagonist;
+- no atmospheric gradients, no spotlight cards, no decorative chroma.
+
+### Secondary reference: IBM / Carbon
+
+Use `external/awesome-design-md/design-md/ibm/DESIGN.md` for enterprise rigor.
+
+Borrow:
+
+- flat information architecture;
+- audit-table / case-file density;
+- precise labels;
+- square or near-square UI geometry;
+- thin rules and structured rows;
+- restrained semantic status colors.
+
+Do **not** switch ASAP to a white IBM page. Borrow the rigor, not the light canvas.
+
+### Supporting reference: HashiCorp
+
+Use `external/awesome-design-md/design-md/hashicorp/DESIGN.md` for infrastructure-tool feel.
+
+Borrow:
+
+- dark infrastructure-product confidence;
+- 8px-ish button/card geometry;
+- surface lift instead of shadow;
+- role colors as identity tokens, not decoration.
+
+### Explicit non-reference
+
+Do **not** use the local `sentry/DESIGN.md` / Sentri-inspired playful language for ASAP. Its lime highlights, sticker/mascot energy, and playful violet personality are the opposite of ASAP’s enterprise security process positioning.
+
+---
+
+## 3. Color system
+
+Use a Linear-like near-black system. Semantic colors exist, but must be scarce.
 
 | Token | Suggested value | Role |
 |---|---:|---|
-| `--bg` | `#071019` | page background |
-| `--panel` | `#0d1826` | primary cards / panels |
-| `--panel-strong` | `#111f32` | active narrative panels |
-| `--border` | `rgba(148,163,184,.20)` | default border |
-| `--text` | `#e5edf7` | primary text |
-| `--muted` | `#91a4bc` | secondary text |
-| `--workflow` | `#5dd6ff` | Leader/routing/workflow |
-| `--evidence` | `#69f0ae` | EvidenceCards / executed observations |
-| `--review` | `#a78bfa` | ReviewDecision / adversarial review |
-| `--limitation` | `#fbbf24` | limitations, needs-more-evidence, caution |
-| `--blocked` | `#fb7185` | blocked, failed, rejected |
+| `--canvas` | `#010102` | page background |
+| `--surface-1` | `#0f1011` | main panels / cards |
+| `--surface-2` | `#141516` | lifted panels / active cards |
+| `--surface-3` | `#18191a` | nested protocol surfaces |
+| `--hairline` | `#23252a` | default border |
+| `--hairline-strong` | `#34343a` | active/focus border |
+| `--ink` | `#f7f8f8` | primary text |
+| `--ink-muted` | `#d0d6e0` | secondary text |
+| `--ink-subtle` | `#8a8f98` | metadata, timestamps, helper copy |
+| `--accent` | `#5e6ad2` | primary action / protocol focus |
+| `--success` | `#27a644` | executed / completed / evidence OK |
+| `--review` | `#8b7cf6` | review token only |
+| `--warning` | `#f1c21b` | limitations / needs-more-evidence |
+| `--danger` | `#da1e28` | blocked / failed / rejected |
 
 Rules:
 
-- Do not use color just to make every card different.
-- Use blue for workflow/routing, green for evidence, purple for review, yellow for limitations, red only for blocked/error.
-- Prefer subtle borders and small glows over heavy glassmorphism.
-- Keep background gradients restrained; avoid purple-blue glow blobs unless they communicate state.
+- The page should be mostly black / charcoal / gray.
+- Do not create colorful feature cards.
+- Do not use blue-green-purple-yellow as equal large surfaces.
+- Use role colors only as tiny status chips, left rules, dots, or protocol labels.
+- Avoid decorative gradients entirely; if a background needs depth, use surface lift and hairlines.
+- Shadows should be minimal or absent; depth comes from surface ladder.
 
 ---
 
-## 3. Typography rules
+## 4. Typography
 
-ASAP can stay system-font based for reliability, but hierarchy must be intentional.
+Use system sans for reliability, but imitate Linear/Carbon hierarchy.
 
 | Element | Guidance |
 |---|---|
-| Product hero | large, tight line-height, short sentence |
-| Section heading | concise noun phrase: `Band room story`, `Evidence`, `Review decision`, `Traceability` |
-| Eyebrow labels | uppercase, mono or semi-mono feel, strong letter spacing |
-| Data labels | compact, muted, consistent width/alignment |
-| Protocol/raw JSON | monospace, visually secondary, collapsible |
+| Hero | large, tight line-height, negative tracking, serious product claim |
+| Section heading | concise noun phrase, no hype |
+| Labels | compact, precise, mostly sentence case or small caps depending context |
+| Metadata | muted, aligned, scannable |
+| Protocol / IDs | monospace, compact, copyable |
+| Body copy | short, concrete, security-process vocabulary |
 
 Copy rules:
 
-- Prefer concrete protocol words over hype: `EvidenceCard`, `ReviewDecision`, `traceable claims`.
-- Avoid generic adjectives: "powerful", "seamless", "revolutionary", "autonomous".
-- Every visible claim should be tied to Band, evidence, review, safety, or extensibility.
+- Prefer: `governed`, `traceable`, `evidence`, `review`, `approval`, `case`, `protocol`, `enterprise security workflow`.
+- Avoid: `powerful`, `seamless`, `magical`, `revolutionary`, `autonomous everything`.
+- Every visible claim should tie to Band, evidence rigor, review, traceability, safety, or extensibility.
+- The product should sound specialized and serious, not broad and promotional.
 
 ---
 
-## 4. Layout principles
+## 5. Layout principles
 
-### Primary page structure
+### Dashboard structure
 
 ```text
-Hero / case status
-→ Agent Mesh team strip
-→ Band Room Story Cards
-→ Evidence and Review narrative
-→ Report claims / traceability
-→ Raw transcript proof collapsed by default
+Compact case header
+→ Agent Mesh status strip
+→ Band Room Story / audit log
+→ Evidence + Review inspection panels
+→ Traceability chain
+→ Raw ASAP/1 transcript / protocol proof
 ```
 
-### Dashboard density
+The dashboard is a **case console**, not a landing page.
 
-The local dashboard is an operator/review console, so it can be dense. The public demo wrapper should be simpler and more narrative.
+Rules:
 
-| Surface | Density | Priority |
-|---|---|---|
-| `dashboard/` live/static console | medium-high | case state, transcript parsing, evidence traceability |
-| `demo/index.html` public wrapper | medium-low | product pitch, safety boundary, static console link, screenshots/video |
+- Prefer dense rows and panels over big marketing cards.
+- Use a fixed/left case navigator only if it helps scanning.
+- Agent Mesh should feel like a status strip / operations roster, not unrelated cards.
+- Band Room Story should read like an audit log or case timeline.
+- Evidence and Review should feel like inspection panes.
+- Raw protocol should remain available and visibly machine-readable, but it should not dominate the human story.
 
-### Responsive behavior
+### Public demo wrapper
 
-- Desktop: use two-column layouts only when both columns are meaningful.
-- Tablet/mobile: stack narrative sections; keep raw protocol details collapsed.
-- Avoid horizontal scrolling for tables unless the content is explicitly raw/protocol.
+`demo/index.html` should be a restrained devtool landing page:
+
+```text
+hero claim
+→ product preview / case-file panel
+→ 3–4 proof rows
+→ ChatOps flow
+→ static safety boundary
+```
+
+It must not look like a public scanner or broad AI-agent marketplace.
 
 ---
 
-## 5. Component styling
+## 6. Component styling
 
-### Agent Mesh team strip
+### Panels / cards
 
-Agents should read like a coordinated review team, not unrelated cards.
+- Background: `surface-1` or `surface-2`.
+- Border: 1px hairline.
+- Radius: 6–10px for most UI, 12px maximum for large preview panels.
+- Shadow: none or extremely subtle.
+- Avoid glassmorphism and blurred translucent panels.
 
-Each agent chip/card should show:
+### Agent Mesh
 
-- role class;
-- Band handle;
-- current/last status;
-- capability summary;
-- semantic accent by role.
+Agents should read as a coordinated enterprise review team.
 
 Order:
 
@@ -133,29 +201,39 @@ Order:
 Leader → Evidence → Review → Remediation → Reporter
 ```
 
-### Room Story Cards
+Each agent item should show:
 
-Room Story Cards should be the primary human-readable proof of Band usage.
+- class / role;
+- Band handle;
+- compact capability text;
+- tiny role token color.
 
-Each card should show:
+No big colorful cards.
 
-- who spoke;
-- who was addressed;
-- what protocol event happened;
-- why it matters;
-- link/anchor to raw ASAP/1 transcript if available.
+### Room Story / audit log
+
+Story cards should be closer to audit log entries than marketing cards.
+
+Each entry should show:
+
+- actor;
+- addressed agent / protocol event;
+- concise summary;
+- chips for ASAP/1 object kinds;
+- optional raw excerpt disclosure.
 
 ### Evidence cards
 
-EvidenceCards must visually distinguish observation from finding.
+EvidenceCards must visually distinguish **observation** from **finding**.
 
-Recommended labels:
+Show:
 
-- `supports`;
-- `does not support`;
-- `source`;
-- `confidence`;
-- `raw excerpt`.
+- evidence ID;
+- source;
+- confidence;
+- supports;
+- does not support;
+- raw excerpt.
 
 ### Review decisions
 
@@ -163,73 +241,83 @@ ReviewDecision cards should make downgrade/uncertainty visible.
 
 Show:
 
+- decision ID;
 - outcome;
 - rationale;
-- missing evidence;
-- false-positive checks;
+- missing evidence / false-positive checks;
+- next action;
 - report eligibility.
 
-### Raw transcript
+### Raw transcript / protocol
 
-Raw ASAP/1 and JSON are audit proof, not the main story.
-
-- Collapse by default.
-- Use monospace.
-- Preserve copyability.
-- Keep it visually subordinate to story cards.
+- Monospace.
+- Compact.
+- Copyable.
+- Collapsed raw body by default.
+- ASAP/1 blocks visible as protocol proof.
 
 ---
 
-## 6. Motion and interaction
+## 7. Runtime UI switches
 
-Use restrained motion for comprehension:
+Dashboard and demo pages may load `dashboard/ui-config.js` before the UI shell.
 
-- hover/focus state on cards and buttons;
-- disclosure open/close for raw transcript;
-- small status transitions when snapshot data loads;
-- no decorative floating blobs or continuous animation.
+Current public-demo defaults:
 
-Respect reduced motion:
-
-```css
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
+```js
+window.ASAP_UI_CONFIG = {
+  defaultTheme: 'dark',
+  enableThemeToggle: true,
+  showRealChatroomEntry: false,
 }
 ```
 
+Rules:
+
+- `defaultTheme` may be `dark` or `light`.
+- `enableThemeToggle` controls whether the small header theme toggle is rendered.
+- `showRealChatroomEntry: false` means public/demo navigation should route Operator Room to a safe disabled-state page, not the real localhost Plan B chatroom.
+- Turning `showRealChatroomEntry` on is for private recording/operator use only; public static demos should keep it false.
+- Do not link directly to raw `.md` files from the public nav; use rendered HTML pages such as `introduction.html`.
+
 ---
 
-## 7. Anti-patterns / do not do
+## 8. Anti-patterns / do not do
 
 Avoid:
 
-- generic three-card SaaS feature rows as the main dashboard;
-- arbitrary purple-blue gradients;
-- over-rounded cards everywhere;
-- decorative glow that competes with evidence/status colors;
+- generic three-card SaaS dashboard styling;
+- purple-blue gradient blobs;
+- colorful equal-weight role cards;
+- heavy glassmorphism;
+- over-rounded cards and pill CTAs everywhere;
+- decorative glow competing with evidence/status;
+- playful mascot / sticker / lime-highlight design;
 - presenting nmap output as a vulnerability finding;
-- showing raw JSON before the human-readable story;
+- showing raw JSON before the human-readable case story;
 - making the public demo look like a live unauthenticated scanner;
-- hiding the Band transcript proof.
+- broad “AI can do anything” positioning.
 
 ---
 
-## 8. Agent prompt guide for future UI polish
+## 9. Agent prompt guide for future UI polish
 
-Use this prompt shape when doing the next UI pass:
+Use this prompt shape:
 
 ```text
-Polish the ASAP Case Review Console using DESIGN.md as the visual contract.
-Preserve existing data parsing and protocol logic. Do not add runtime dependencies.
-Make the page read as a case narrative: case status, agent mesh team strip,
-Band Room Story Cards, evidence/review traceability, report claims, then raw
-ASAP/1 transcript collapsed by default. Reduce generic AI-dashboard styling and
-keep colors semantic.
+Polish the ASAP dashboard/demo using DESIGN.md as the visual contract.
+Use Linear as the primary visual reference: near-black canvas, charcoal
+surface ladder, 1px hairlines, minimal shadow, scarce accent. Borrow
+IBM/Carbon rigor for dense enterprise audit structure and HashiCorp’s
+infrastructure-tool confidence. Preserve existing data parsing and protocol
+logic. Do not add runtime dependencies. Make ASAP read as a minimal,
+serious enterprise security workflow console built by practitioners.
 ```
 
 Definition of done:
 
-- A judge can understand Band's role within 20 seconds.
-- An operator can still inspect evidence IDs, review decisions, and traceability.
-- Raw transcript proof remains available but not visually dominant.
-- The page does not imply public live scanning or autonomous exploitation.
+- A security engineer can understand the workflow within 20 seconds.
+- A judge can see Band’s role without reading raw JSON.
+- A machine-readable ASAP/1 protocol trail remains visible.
+- Evidence, Review, Remediation, and Report are visually distinguishable without decorative color overload.
+- The page does not imply public live scanning, autonomous exploitation, or “everything-agent” breadth.

@@ -77,14 +77,32 @@ class LocalChatStore:
         return self._read(self._path(session_id))
 
     async def append_human_message(self, session_id: str, content: str) -> dict[str, Any]:
+        session = self.append_human_message_only(session_id, content)
+        return await self.complete_agent_route(session_id, content)
+
+    def append_human_message_only(self, session_id: str, content: str) -> dict[str, Any]:
         if not content.strip():
             raise LocalChatError("Message content is required.")
         session = self.get_session(session_id)
         clean_content = content.strip()
         self._append_message(session, sender="human", sender_type="Human", content=clean_content)
-        await self._run_loaded_agents(session, clean_content)
+        session["processing"] = True
         session["updated_at"] = utc_now()
         self._write(session)
+        return session
+
+    async def complete_agent_route(self, session_id: str, content: str) -> dict[str, Any]:
+        session = self.get_session(session_id)
+        try:
+            await self._run_loaded_agents(session, content.strip())
+            session.pop("last_error", None)
+        except Exception as exc:  # pragma: no cover - defensive operator UX guard
+            session["last_error"] = f"{type(exc).__name__}: {exc}"
+            self._append_system_message(session, f"Agent route failed: {type(exc).__name__}: {exc}")
+        finally:
+            session["processing"] = False
+            session["updated_at"] = utc_now()
+            self._write(session)
         return session
 
     def snapshot(self, session_id: str) -> dict[str, Any]:

@@ -1,8 +1,8 @@
-# ASAP Design — Band-Native Security Review Mesh
+# ASAP Design — Agentic Security Assurance Protocol
 
 > Band of Agents Hackathon / Track 3: Regulated & High-Stakes Workflows
 
-ASAP is a leader-governed, peer-capable agent mesh for enterprise security review. It is not a fixed six-agent pipeline. It defines reusable agent classes that can be instantiated, swapped, duplicated, or upgraded on demand. Band is the collaboration layer that turns independently useful specialist agents into a governed and auditable workflow.
+ASAP — Agentic Security Assurance Protocol — is a leader-governed, peer-capable agent mesh for enterprise security review. It is not a fixed six-agent pipeline. It defines reusable agent classes that can be instantiated, swapped, duplicated, or upgraded on demand. Band is the collaboration layer that turns independently useful specialist agents into a governed and auditable workflow.
 
 ---
 
