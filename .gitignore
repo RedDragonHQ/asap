@@ -21,6 +21,7 @@ asap/state/
 asap/reports/
 reports/
 state/
+dashboard/data/local-sessions/
 
 # Local cleanup archives can contain generated reports/transcripts.
 archive/

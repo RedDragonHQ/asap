@@ -65,8 +65,8 @@ Current emphasis:
 | Review agent Band verification | ⏳ Submission-critical | Need one verified run where Review participates, or a clear fallback explanation if Band rate limits/instability block it |
 | Case Review Console snapshot | ⏳ Submission-critical | Refresh `dashboard/data/demo-case.json` from the final clean room |
 | Submission package | ⏳ TODO | Video, static page polish, public repo readiness, final checklist |
-| Agent Extension Kit | ◇ Optional high-value | Scaffold/docs to prove add-a-specialist extensibility; do not block submission on runtime registry rewrites |
-| Local-only Start Case control | ◇ Optional Plan B | Private recording aid only; not public; fixed governed start templates if Band write API is practical |
+| Agent Extension Kit | ✅ Basic version | `asap/extension_kit/SKILL.md` + `python -m asap.scaffold_agent` standardize new specialist scaffolding, prompts, tests, and manifest/routes snippets without Leader rewrites |
+| Plan B local chatroom | ✅ Basic version | `dashboard/chatroom.html` + localhost-only `/api/local-chat/*` endpoints let us select loaded agent roles, run local ASAP AgentCore sessions, and load them in the existing Case Review Console via `index.html?local=<session_id>` |
 | UI/design pass | ◇ Optional polish | Use `external/awesome-design-md` / `external/open-design` only as design guidance; preserve existing dashboard data logic |
 
 ---
@@ -125,34 +125,40 @@ Until the hackathon submission is packaged, do **not** spend effort on:
 
 ### B. Optional high-value additions — only after the primary path is safe
 
-1. **Agent Extension Kit** — best optional proof of extensibility
+1. **Agent Extension Kit** — basic proof completed
    - Goal: demonstrate that adding a new specialist does not require rewriting Leader.
-   - Minimal form: scaffold script + docs + manifest/routes snippets + test stub.
+   - Implemented as a paired prompt/tool skill:
+     - procedure: `asap/extension_kit/SKILL.md`;
+     - standardization tool: `python -m asap.scaffold_agent`.
    - Suggested command shape:
      ```bash
-     python -m asap.scaffold_agent \
+     PYTHONPATH=/home/kali/pro1/bandai .venv/bin/python -m asap.scaffold_agent \
        --class evidence_collector \
        --name http_header_collector \
-       --handle @ASAP-HTTPHeaders
+       --handle @ASAP-HTTPHeaders \
+       --dry-run
      ```
-   - Minimal output:
+   - Output:
      - `asap/agents/<class>/<name>.py` skeleton;
      - role prompt skeleton;
      - manifest snippet;
      - `routes.yaml` snippet;
-     - test stub.
+     - test stub;
+     - optional snippet files with `--write-snippets`.
    - Safer MVP: print snippets instead of auto-mutating manifest/routes.
-   - Stretch only if time remains: manifest `core_path` support with fallback to built-in registry.
+   - Stretch only if needed later: manifest `core_path` support with fallback to built-in registry.
 
-2. **Plan B: local-only Start Case control**
-   - Goal: private recording/operator aid, not public product surface.
-   - Minimal form: fixed-template start panel or endpoint that prepares/sends a governed start request.
-   - If Band write API is unclear, downgrade to “generate copy-ready Band message + open dashboard room link”.
+2. **Plan B: local-only chatroom** — basic version completed
+   - Goal: private recording/operator/interview aid, not public product surface.
+   - Implemented as `dashboard/chatroom.html` plus localhost-only `/api/local-chat/*` endpoints.
+   - Lets us select loaded ASAP agent roles and send a local human chat message.
+   - Runs ASAP AgentCore roles through ASAP/1-compatible local session messages.
+   - Session snapshots load into the existing Case Review Console with `index.html?local=<session_id>`.
    - Boundaries:
      - localhost only;
      - static/public mode has no POST;
-     - no arbitrary raw command input;
-     - scan tier limited to `ultra_fast`, `fast`, `standard`;
+     - no Band writes;
+     - no arbitrary raw tool surface;
      - no raw nmap flags;
      - target still goes through AgentCore policy.
 

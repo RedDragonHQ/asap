@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Local read-only ASAP dashboard server.
+"""Local ASAP dashboard server.
 
-This server is intentionally GET-only. It reads Band rooms through the Leader's
-Band REST credentials and serves a local dashboard; it never creates rooms,
-sends messages, starts cases, calls DeepSeek, or invokes security tools.
+Default dashboard endpoints are read-only and only parse Band/local snapshots.
+Plan B local chatroom endpoints are explicitly localhost-only POST endpoints for
+private recording/interview sessions; they run the same ASAP AgentCore protocol
+and can export snapshots into the Case Review Console.
 """
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 from dashboard.agent_roster import build_agent_roster
 from dashboard.band_readonly import BandReadOnlyClient, BandReadOnlyError
 from dashboard.case_snapshot import build_case_snapshot, room_list_snapshot
+from dashboard.local_chat import DEFAULT_ROLES, LocalChatError, LocalChatStore
 
 DASHBOARD_ROOT = Path(__file__).resolve().parent
 PROJECT_ROOT = DASHBOARD_ROOT.parent
@@ -28,6 +30,7 @@ class DashboardServer(ThreadingHTTPServer):
     def __init__(self, server_address: tuple[str, int], handler_class: type[BaseHTTPRequestHandler], *, manifest: str | None = None):
         super().__init__(server_address, handler_class)
         self.manifest = Path(manifest) if manifest else None
+        self.local_chat = LocalChatStore(DASHBOARD_ROOT / "data" / "local-sessions", manifest_path=self.manifest)
 
 
 class DashboardHandler(BaseHTTPRequestHandler):
@@ -37,19 +40,38 @@ class DashboardHandler(BaseHTTPRequestHandler):
         print(f"{self.address_string()} - {format % args}")
 
     def do_POST(self) -> None:  # noqa: N802 - BaseHTTPRequestHandler API
-        self._send_json(
-            HTTPStatus.METHOD_NOT_ALLOWED,
-            {
-                "error": "Dashboard is read-only. POST/write operations are intentionally disabled.",
-                "allowed_methods": ["GET"],
-            },
-        )
+        parsed = urlparse(self.path)
+        path = unquote(parsed.path)
+        try:
+            if not self._is_local_request():
+                self._send_json(HTTPStatus.FORBIDDEN, {"error": "Local chatroom writes are localhost-only."})
+                return
+            if path == "/api/local-chat/sessions":
+                self._handle_local_chat_create()
+            elif path.startswith("/api/local-chat/sessions/") and path.endswith("/messages"):
+                session_id = path.removeprefix("/api/local-chat/sessions/").removesuffix("/messages").strip("/")
+                self._handle_local_chat_message(session_id)
+            else:
+                self._send_json(
+                    HTTPStatus.METHOD_NOT_ALLOWED,
+                    {
+                        "error": "Write operations are limited to localhost Plan B local chatroom endpoints.",
+                        "allowed_post_paths": [
+                            "/api/local-chat/sessions",
+                            "/api/local-chat/sessions/{session_id}/messages",
+                        ],
+                    },
+                )
+        except LocalChatError as exc:
+            self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc), "mode": "local_chatroom"})
+        except Exception as exc:  # pragma: no cover - defensive UI server guard
+            self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": f"{type(exc).__name__}: {exc}", "mode": "local_chatroom"})
 
     def do_PUT(self) -> None:  # noqa: N802 - BaseHTTPRequestHandler API
-        self.do_POST()
+        self._send_json(HTTPStatus.METHOD_NOT_ALLOWED, {"error": "PUT is not supported."})
 
     def do_DELETE(self) -> None:  # noqa: N802 - BaseHTTPRequestHandler API
-        self.do_POST()
+        self._send_json(HTTPStatus.METHOD_NOT_ALLOWED, {"error": "DELETE is not supported."})
 
     def do_GET(self) -> None:  # noqa: N802 - BaseHTTPRequestHandler API
         parsed = urlparse(self.path)
@@ -65,6 +87,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
             elif path.startswith("/api/rooms/"):
                 chat_id = path.removeprefix("/api/rooms/").strip("/")
                 self._handle_room(chat_id, query)
+            elif path == "/api/local-chat/agents":
+                self._handle_local_chat_agents()
+            elif path == "/api/local-chat/sessions":
+                self._handle_local_chat_sessions()
+            elif path.startswith("/api/local-chat/sessions/") and path.endswith("/snapshot"):
+                session_id = path.removeprefix("/api/local-chat/sessions/").removesuffix("/snapshot").strip("/")
+                self._handle_local_chat_snapshot(session_id)
+            elif path.startswith("/api/local-chat/sessions/"):
+                session_id = path.removeprefix("/api/local-chat/sessions/").strip("/")
+                self._handle_local_chat_session(session_id)
             elif path.startswith("/api/snapshot/"):
                 chat_id = path.removeprefix("/api/snapshot/").strip("/")
                 self._handle_room(chat_id, query, force_download=True)
@@ -84,9 +116,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
         status.update(
             {
                 "ok": bool(status["reader_key_present"]),
-                "mode": "local_readonly",
-                "write_operations_enabled": False,
-                "safety": "GET-only dashboard: reads Band transcripts, cannot trigger agents.",
+                "band_reader_available": bool(status["reader_key_present"]),
+                "local_chatroom_available": True,
+                "mode": "local_readonly_plus_chatroom",
+                "write_operations_enabled": "local_chatroom_only",
+                "safety": "Dashboard reads Band/local transcripts. Plan B chatroom writes are localhost-only and run ASAP AgentCore, not raw tools.",
             }
         )
         self._send_json(HTTPStatus.OK, status)
@@ -96,6 +130,59 @@ class DashboardHandler(BaseHTTPRequestHandler):
             HTTPStatus.OK,
             {"agents": build_agent_roster(self.server.manifest), "read_only": True},
         )
+
+    def _handle_local_chat_agents(self) -> None:
+        roles = []
+        roster_by_name = {agent["name"]: agent for agent in build_agent_roster(self.server.manifest)}
+        for name, instance in self.server.local_chat.available_instances().items():
+            agent = roster_by_name.get(name, {})
+            roles.append(
+                {
+                    "name": name,
+                    "handle": instance.handle,
+                    "agent_class": instance.agent_class,
+                    "description": agent.get("description") or name,
+                    "default": name in DEFAULT_ROLES,
+                    "capabilities": agent.get("capabilities", []),
+                }
+            )
+        self._send_json(HTTPStatus.OK, {"roles": roles, "mode": "local_chatroom", "localhost_only": True})
+
+    def _handle_local_chat_sessions(self) -> None:
+        sessions = self.server.local_chat.list_sessions()
+        summaries = [
+            {
+                "id": session["id"],
+                "case_id": session.get("case_id"),
+                "title": session.get("title"),
+                "mode": session.get("mode"),
+                "roles": session.get("roles", []),
+                "created_at": session.get("created_at"),
+                "updated_at": session.get("updated_at"),
+                "message_count": len(session.get("messages", [])),
+            }
+            for session in sessions
+        ]
+        self._send_json(HTTPStatus.OK, {"sessions": summaries, "rooms": self.server.local_chat.list_rooms(), "mode": "local_chatroom"})
+
+    def _handle_local_chat_session(self, session_id: str) -> None:
+        self._send_json(HTTPStatus.OK, {"session": self.server.local_chat.get_session(session_id), "mode": "local_chatroom"})
+
+    def _handle_local_chat_snapshot(self, session_id: str) -> None:
+        self._send_json(HTTPStatus.OK, self.server.local_chat.snapshot(session_id))
+
+    def _handle_local_chat_create(self) -> None:
+        payload = self._read_json_body()
+        roles = payload.get("roles") if isinstance(payload.get("roles"), list) else None
+        title = str(payload.get("title") or "Local ASAP chatroom")
+        session = self.server.local_chat.create_session(title=title, roles=roles)
+        self._send_json(HTTPStatus.CREATED, {"session": session, "snapshot": self.server.local_chat.snapshot_from_session(session), "mode": "local_chatroom"})
+
+    def _handle_local_chat_message(self, session_id: str) -> None:
+        payload = self._read_json_body()
+        content = str(payload.get("content") or "")
+        session = asyncio.run(self.server.local_chat.append_human_message(session_id, content))
+        self._send_json(HTTPStatus.OK, {"session": session, "snapshot": self.server.local_chat.snapshot_from_session(session), "mode": "local_chatroom"})
 
     def _handle_rooms(self, query: dict[str, list[str]]) -> None:
         page_size = _int_param(query, "page_size", 20)
@@ -112,6 +199,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if not chat_id:
             self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Missing chat id."})
             return
+        if chat_id.startswith("local:"):
+            session_id = chat_id.removeprefix("local:")
+            snapshot = self.server.local_chat.snapshot(session_id)
+            if force_download:
+                self._send_json_download(snapshot, filename=f"asap-local-{session_id}.json")
+            else:
+                self._send_json(HTTPStatus.OK, snapshot)
+            return
         page_size = _int_param(query, "page_size", 100)
 
         async def load() -> dict[str, object]:
@@ -119,15 +214,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
             room, participants, messages = await client.room_snapshot(chat_id, page_size=page_size)
             return build_case_snapshot(room, participants, messages, mode="local_readonly")
 
-        body = json.dumps(asyncio.run(load()), ensure_ascii=False, indent=2).encode("utf-8")
-        self.send_response(HTTPStatus.OK)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
+        payload = asyncio.run(load())
         if force_download:
             safe_name = chat_id.replace("/", "_")
-            self.send_header("Content-Disposition", f'attachment; filename="asap-{safe_name}.json"')
-        self.end_headers()
-        self.wfile.write(body)
+            self._send_json_download(payload, filename=f"asap-{safe_name}.json")
+        else:
+            self._send_json(HTTPStatus.OK, payload)
 
     def _serve_static(self, path: str) -> None:
         if path in {"", "/"}:
@@ -147,11 +239,37 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(content)
 
-    def _send_json(self, status: HTTPStatus, payload: dict[str, object]) -> None:
+    def _read_json_body(self) -> dict[str, object]:
+        length = int(self.headers.get("Content-Length", "0") or "0")
+        if length <= 0:
+            return {}
+        raw = self.rfile.read(length)
+        try:
+            payload = json.loads(raw.decode("utf-8"))
+        except json.JSONDecodeError as exc:
+            raise LocalChatError("Request body must be valid JSON.") from exc
+        if not isinstance(payload, dict):
+            raise LocalChatError("Request body must be a JSON object.")
+        return payload
+
+    def _is_local_request(self) -> bool:
+        host, _port = self.client_address
+        return host in {"127.0.0.1", "::1", "localhost"}
+
+    def _send_json(self, status: HTTPStatus, payload: object) -> None:
         body = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_json_download(self, payload: object, *, filename: str) -> None:
+        body = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
         self.end_headers()
         self.wfile.write(body)
 
@@ -173,7 +291,8 @@ def main() -> None:
 
     server = DashboardServer((args.host, args.port), DashboardHandler, manifest=args.manifest)
     print(f"ASAP dashboard: http://{args.host}:{args.port}/")
-    print("Mode: local read-only. GET-only; no Band writes, no DeepSeek calls, no scanner calls.")
+    print(f"ASAP local chatroom: http://{args.host}:{args.port}/chatroom.html")
+    print("Mode: local read-only dashboard plus localhost-only Plan B chatroom. Public/static mode remains read-only.")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

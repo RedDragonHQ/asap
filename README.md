@@ -44,6 +44,20 @@ ASAP uses one Band-visible protocol but does not require every agent to have the
 
 This keeps `AgentTask → AgentCore.run() → WorkerResult` stable while letting deployments swap or specialize concrete agent architectures.
 
+### Agent Extension Kit
+
+ASAP includes a small extension kit for adding new specialists without rewriting Leader:
+
+```bash
+PYTHONPATH=/home/kali/pro1/bandai .venv/bin/python -m asap.scaffold_agent \
+  --class evidence_collector \
+  --name http_header_collector \
+  --handle @ASAP-HTTPHeaders \
+  --dry-run
+```
+
+The scaffold is the deterministic standardization tool: it creates a safe AgentCore skeleton, prompt, test stub, and manifest/router snippets. The paired procedure lives in `asap/extension_kit/SKILL.md`, which explains how to choose the class, route intent, safety level, approval boundary, and verification steps.
+
 ## Cross-cutting rigor protocol
 
 ```text
@@ -182,14 +196,14 @@ Band agents are External / Remote Agents connected via WebSocket. Three layers:
 ASAP includes a Case Review Console in `dashboard/` for showing Band-native workflow state as a product surface. The console reads room messages, decodes ASAP/1 blocks, and turns AgentTasks, EvidenceCards, ReviewDecisions, remediation plans, report claims, and Leader closeout into human-readable cards so viewers do not need to read raw JSON:
 
 ```bash
-# Local private dashboard: read-only Band REST, useful for us while preparing demos
+# Local private dashboard: read-only Band REST plus localhost-only Plan B chatroom
 PYTHONPATH=/home/kali/pro1/bandai .venv/bin/python dashboard/server.py --port 8765
 
 # Static demo mode: safe for public/demo pages, reads dashboard/data/demo-case.json only
 cd dashboard && python3 -m http.server 8765
 ```
 
-Open `http://127.0.0.1:8765/`. The local dashboard is GET-only and cannot create rooms, send messages, start cases, call DeepSeek, or run security tools. Public demos should use the static snapshot mode, not the live localhost Band reader.
+Open `http://127.0.0.1:8765/` for the Case Review Console. Open `http://127.0.0.1:8765/chatroom.html` for the private Plan B local chatroom. Plan B can select loaded ASAP roles, run local AgentCore sessions, and load them back into the console with `index.html?local=<session_id>`. Public demos should use the static snapshot mode, not the live localhost Band reader or Plan B write endpoints.
 
 ## Security boundaries
 

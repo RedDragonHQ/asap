@@ -44,6 +44,11 @@ async function fetchJson(url) {
 
 async function boot() {
   const params = new URLSearchParams(window.location.search);
+  const localSession = params.get('local');
+  if (localSession) {
+    await loadLocalSnapshot(localSession);
+    return;
+  }
   if (params.get('static') === '1') {
     await loadStaticSnapshot();
     return;
@@ -69,6 +74,16 @@ async function loadStaticSnapshot() {
   setMode('STATIC DEMO SNAPSHOT', 'Loads data/demo-case.json only. Safe for public demo pages.', 'static');
   const snapshot = await fetchJson('data/demo-case.json');
   await loadAgents({ local: false });
+  state.rooms = [snapshotToRoom(snapshot)];
+  renderRooms();
+  renderSnapshot(snapshot);
+}
+
+async function loadLocalSnapshot(sessionId) {
+  state.mode = 'local-chatroom';
+  setMode('PLAN B LOCAL CHATROOM SNAPSHOT', 'Loads a localhost-only Plan B session through the same Case Review Console parser.', 'static');
+  const snapshot = await fetchJson(`/api/local-chat/sessions/${encodeURIComponent(sessionId)}/snapshot`);
+  await loadAgents({ local: true });
   state.rooms = [snapshotToRoom(snapshot)];
   renderRooms();
   renderSnapshot(snapshot);

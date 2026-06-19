@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ASAP Plan B Local Chatroom</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Plan B · local private chatroom</p>
+      <h1>ASAP Local Chatroom</h1>
+      <p class="subtitle">A localhost-only fallback room for recording and interviews. It runs ASAP AgentCore roles locally and exports sessions into the Case Review Console snapshot flow.</p>
+    </div>
+    <div class="mode-card">
+      <span class="badge static">Local only</span>
+      <p>No public Band writes. No raw nmap flags. Sessions are stored under <code>dashboard/data/local-sessions/</code>.</p>
+    </div>
+  </header>
+
+  <main class="chat-layout">
+    <aside class="sidebar chat-sidebar">
+      <div class="panel-header">
+        <h2>Loaded roles</h2>
+        <button id="newSession" type="button">New session</button>
+      </div>
+      <label class="chat-field">
+        <span>Session title</span>
+        <input id="sessionTitle" value="ASAP local review" />
+      </label>
+      <div id="roleList" class="role-list"></div>
+      <p class="hint">Default loads Leader, Evidence, Review, Remediation, and Reporter. Unchecked roles pause the route instead of silently simulating them.</p>
+
+      <div class="mesh-panel">
+        <div class="panel-header compact">
+          <h2>Sessions</h2>
+          <button id="refreshSessions" type="button">Refresh</button>
+        </div>
+        <div id="sessionList" class="room-list"></div>
+      </div>
+    </aside>
+
+    <section class="main-panel chat-main">
+      <section class="summary-grid">
+        <article class="summary-card">
+          <span class="label">Session</span>
+          <strong id="activeSession">—</strong>
+          <p id="sessionMeta">Create or select a local chat session.</p>
+        </article>
+        <article class="summary-card">
+          <span class="label">Console link</span>
+          <strong>Plan A compatible</strong>
+          <p><a id="consoleLink" href="index.html" target="_blank" rel="noreferrer">Open Case Review Console</a></p>
+        </article>
+      </section>
+
+      <section class="transcript-panel local-chat-panel">
+        <div class="panel-header">
+          <h2>Local room transcript</h2>
+          <span class="readonly-note">ASAP/1 compatible</span>
+        </div>
+        <div id="chatMessages" class="local-chat-messages"></div>
+        <form id="messageForm" class="chat-compose">
+          <textarea id="messageInput" rows="4" placeholder="For demo: ultra-fast review 192.168.1.38, common ports only, EvidenceCards only, no vulnerability confirmation."></textarea>
+          <button type="submit">Send to local room</button>
+        </form>
+      </section>
+
+      <section class="trace-panel">
+        <div class="panel-header">
+          <h2>Session snapshot preview</h2>
+          <span class="readonly-note">Same shape as Plan A</span>
+        </div>
+        <pre id="snapshotPreview" class="snapshot-preview">No snapshot yet.</pre>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    <strong>Boundary:</strong> Plan B is a private fallback and interview aid. Band remains the primary collaboration substrate; this local room only produces ASAP-compatible sessions for the existing Case Review Console.
+  </footer>
+
+  <script src="chatroom.js"></script>
+</body>
+</html>

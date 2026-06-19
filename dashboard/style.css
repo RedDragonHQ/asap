@@ -59,7 +59,7 @@ h1 {
   font-size: 17px;
 }
 
-.mode-card, .proof-card, .summary-card, .sidebar, .timeline-panel, .detail-card, .trace-panel, .transcript-panel {
+.mode-card, .proof-card, .summary-card, .sidebar, .timeline-panel, .detail-card, .trace-panel, .transcript-panel, .story-panel {
   border: 1px solid var(--border);
   background: var(--panel);
   border-radius: 20px;
@@ -566,6 +566,134 @@ footer {
 
 code {
   color: #bfdbfe;
+}
+
+/* Plan B local chatroom */
+.chat-layout {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 22px;
+  padding: 0 42px 30px;
+}
+
+.chat-sidebar {
+  min-height: 720px;
+}
+
+.chat-field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.chat-field span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chat-field input,
+.chat-compose textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.22);
+  padding: 10px 12px;
+  font: inherit;
+}
+
+.role-list {
+  display: grid;
+  gap: 10px;
+}
+
+.role-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.035);
+  padding: 12px;
+}
+
+.role-option input {
+  margin-top: 4px;
+}
+
+.role-option strong,
+.role-option em,
+.role-option small {
+  display: block;
+}
+
+.role-option strong {
+  color: var(--green);
+}
+
+.role-option em {
+  color: var(--blue);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  margin: 3px 0;
+  text-transform: uppercase;
+}
+
+.chat-main {
+  min-width: 0;
+}
+
+.local-chat-panel {
+  min-height: 560px;
+}
+
+.local-chat-messages {
+  display: grid;
+  gap: 12px;
+  max-height: 620px;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.chat-message {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+  padding: 14px;
+}
+
+.chat-message.human-message {
+  border-left: 4px solid var(--blue);
+}
+
+.chat-message.agent-message {
+  border-left: 4px solid var(--green);
+}
+
+.chat-message pre {
+  max-height: 360px;
+  margin-bottom: 0;
+}
+
+.chat-compose {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.snapshot-preview {
+  max-height: 420px;
+}
+
+.summary-card a {
+  color: var(--blue);
+  text-decoration: none;
 }
 
 @media (max-width: 1100px) {

@@ -196,7 +196,7 @@ bandai/
 ├── DESIGN.md                    # dashboard/demo visual direction for polish passes
 ├── hackathon-brief.md           # official requirement snapshot
 ├── asap-architecture-qa.md      # architecture Q&A
-├── dashboard/                   # local read-only dashboard + static snapshot mode
+├── dashboard/                   # local Band reader + Plan B local chatroom + static snapshot mode
 ├── reports/                     # generated or curated report artifacts
 └── asap/
     ├── core/

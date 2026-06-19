@@ -212,29 +212,41 @@ python -m asap.scaffold_agent \
 
 Safe MVP behavior:
 
+- use `asap/extension_kit/SKILL.md` as the prompt/procedure;
+- use `python -m asap.scaffold_agent` as the deterministic standardization tool;
 - generate a skeleton core file and prompt;
 - print manifest and `routes.yaml` snippets;
 - generate a test stub;
+- optionally write snippet files with `--write-snippets`;
 - do **not** silently rewrite routing or credentials.
 
 Stretch behavior, only if time remains:
 
 - support manifest `core_path` entries, falling back to the built-in registry.
 
-### Plan B: local-only Start Case control
+### Plan B: local-only chatroom
 
-A private operator control can help recording, but it is not the public product surface. It should create or prepare a fixed governed `start_case` request and link to the Band room / Case Review Console.
+A private local chatroom helps recording and interviews, but it is not the public product surface and not a Band replacement. The implemented Plan B lets us choose loaded ASAP agent roles, send a local human message, run ASAP AgentCore roles through ASAP/1-compatible session messages, and load the resulting session in the Case Review Console.
+
+Implemented surface:
+
+```text
+dashboard/chatroom.html
+POST /api/local-chat/sessions
+POST /api/local-chat/sessions/{session_id}/messages
+GET  /api/local-chat/sessions/{session_id}/snapshot
+index.html?local=<session_id>
+```
 
 Boundaries:
 
 - localhost/private recording only;
 - no static/public POST endpoint;
-- fixed start templates, not arbitrary raw chat;
+- no Band writes;
+- no arbitrary raw tool surface;
 - target still goes through AgentCore policy;
-- tier limited to `ultra_fast`, `fast`, `standard`;
-- no raw nmap flags.
-
-If Band write API or room-creation support is unclear, downgrade the feature to a copy-ready start message plus room/dashboard link instead of blocking the demo.
+- no raw nmap flags;
+- unloaded roles pause the route instead of being silently simulated.
 
 ### UI/design polish
 
